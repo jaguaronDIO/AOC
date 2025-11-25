@@ -10,6 +10,10 @@ import (
 var inputDay string
 
 func energize_tiles(state_matrix []string, energy_matrix [][]int, line, column, nb_line, nb_col int, direction string){
+	if energy_matrix[line][column] == 1{
+		fmt.Println(line, column)
+		return
+	}
 	energy_matrix[line][column] = 1
 
 	if direction == "right" {
@@ -101,5 +105,13 @@ func main(){
 	}
 	energize_tiles(state_matrix, energy_matrix, 0, 0, nb_line, nb_col, "right")
 	var sol = 0
+
+	for _, line := range energy_matrix{
+		for _, e := range line{
+			if e == 1 {
+				sol++
+			}
+		}
+	}
 	fmt.Println(sol)
 }
