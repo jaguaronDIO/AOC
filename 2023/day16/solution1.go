@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-//go:embed example.txt
+//go:embed input.txt
 var inputDay string
 
 func energize_tiles(state_matrix []string, energy_matrix [][]int, line, column, nb_line, nb_col int, direction string, mem_dic map[string]int){
@@ -106,8 +106,12 @@ func main(){
 	}
 
 	mem_dic := make(map[string]int)
-	
-	energize_tiles(state_matrix, energy_matrix, 0, 0, nb_line, nb_col, "right", mem_dic)
+	if state_matrix[0][0] == '\\' || state_matrix[0][0] == '|'{
+		energize_tiles(state_matrix, energy_matrix, 0, 0, nb_line, nb_col, "down", mem_dic)
+	} else if state_matrix[0][0] == '-' || state_matrix[0][0] == '.'{
+		energize_tiles(state_matrix, energy_matrix, 0, 0, nb_line, nb_col, "right", mem_dic)
+	}
+
 	var sol = 0
 
 	for _, line := range energy_matrix{
@@ -117,6 +121,5 @@ func main(){
 			}
 		}
 	}
-	
 	fmt.Println(sol)
 }
