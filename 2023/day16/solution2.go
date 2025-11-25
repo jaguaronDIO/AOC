@@ -7,7 +7,7 @@ import (
 	"math"
 )
 
-//go:embed example.txt
+//go:embed input.txt
 var inputDay string
 
 func energize_tiles(state_matrix []string, energy_matrix [][]int, line, column, nb_line, nb_col int, direction string, mem_dic map[string]int){
