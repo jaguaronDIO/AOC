@@ -9,11 +9,12 @@ import (
 //go:embed example.txt
 var inputDay string
 
-func energize_tiles(state_matrix []string, energy_matrix [][]int, line, column, nb_line, nb_col int, direction string){
-	if energy_matrix[line][column] == 1{
-		fmt.Println(line, column)
+func energize_tiles(state_matrix []string, energy_matrix [][]int, line, column, nb_line, nb_col int, direction string, mem_dic map[string]int){
+	if mem_dic[direction + "|" + string(line) + "|" + string(column)] == 1{
 		return
 	}
+
+	mem_dic[direction + "|" + string(line) + "|" + string(column)] = 1
 	energy_matrix[line][column] = 1
 
 	if direction == "right" {
@@ -32,58 +33,58 @@ func energize_tiles(state_matrix []string, energy_matrix [][]int, line, column, 
 
 	if state_matrix[line][column] == '.'{
 
-		 energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, direction)
+		 energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, direction, mem_dic)
 
 	} else if state_matrix[line][column] == '/'{
 
 		if direction == "right" {
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "up")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "up", mem_dic)
 		} else if direction == "left" {
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "down")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "down", mem_dic)
 		} else if direction == "up"{
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "right")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "right", mem_dic)
 		} else{
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "left")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "left", mem_dic)
 		}
 
 	} else if state_matrix[line][column] == '\\'{
 
 		if direction == "right" {
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "down")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "down", mem_dic)
 		} else if direction == "left" {
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "up")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "up", mem_dic)
 		} else if direction == "up"{
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "left")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "left", mem_dic)
 		} else{
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "right")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "right", mem_dic)
 		}
 
 	} else if state_matrix[line][column] == '|'{
 
 		if direction == "right" {
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "up")
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "down")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "up", mem_dic)
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "down", mem_dic)
 		} else if direction == "left" {
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "up")
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "down")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "up", mem_dic)
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "down", mem_dic)
 		} else if direction == "up"{
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "up")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "up", mem_dic)
 		} else{
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "down")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "down", mem_dic)
 		}
 
 	} else if state_matrix[line][column] == '-'{
 
 		if direction == "right" {
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "right")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "right", mem_dic)
 		} else if direction == "left" {
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "left")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "left", mem_dic)
 		} else if direction == "up"{
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "right")
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "left")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "right", mem_dic)
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "left", mem_dic)
 		} else{
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "right")
-			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "left")
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "right", mem_dic)
+			energize_tiles(state_matrix, energy_matrix, line, column, nb_line, nb_col, "left", mem_dic)
 		}
 
 	} else {
@@ -103,15 +104,19 @@ func main(){
 	for i := range energy_matrix {
 		energy_matrix[i] = make([]int, nb_col)
 	}
-	energize_tiles(state_matrix, energy_matrix, 0, 0, nb_line, nb_col, "right")
+
+	mem_dic := make(map[string]int)
+	
+	energize_tiles(state_matrix, energy_matrix, 0, 0, nb_line, nb_col, "right", mem_dic)
 	var sol = 0
 
 	for _, line := range energy_matrix{
 		for _, e := range line{
-			if e == 1 {
+			if e > 0 {
 				sol++
 			}
 		}
 	}
+	
 	fmt.Println(sol)
 }
