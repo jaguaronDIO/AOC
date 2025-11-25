@@ -9,7 +9,7 @@ import (
 	"math"
 )
 
-//go:embed day1_24.txt
+//go:embed input.txt
 var inputDay string
 
 func main(){

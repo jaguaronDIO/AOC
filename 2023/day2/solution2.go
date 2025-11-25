@@ -7,7 +7,7 @@ import (
 	"math"
 )
 
-//go:embed input1.txt
+//go:embed input.txt
 var inputDay string
 
 func main(){

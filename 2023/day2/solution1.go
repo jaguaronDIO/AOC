@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-//go:embed input1.txt
+//go:embed input.txt
 var inputDay string
 
 func main(){
