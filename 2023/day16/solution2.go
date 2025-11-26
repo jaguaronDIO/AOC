@@ -1,17 +1,18 @@
-package main
+package day16
 
 import (
 	_ "embed"
 	"fmt"
 	"math"
 	"strings"
+	"strconv"
 )
 
 //go:embed input.txt
 var inputDay string
 
 func energize_tiles(state_matrix []string, energy_matrix [][]int, line, column, nb_line, nb_col int, direction string, mem_dic map[string]int){
-	if mem_dic[direction + "|" + string(line) + "|" + string(column)] == 1{
+	if mem_dic[direction + "|" + strconv.Itoa(line) + "|" + strconv.Itoa(column)] == 1{
 		return
 	}
 
@@ -19,7 +20,7 @@ func energize_tiles(state_matrix []string, energy_matrix [][]int, line, column, 
 		return
 	}
 
-	mem_dic[direction + "|" + string(line) + "|" + string(column)] = 1
+	mem_dic[direction + "|" + strconv.Itoa(line) + "|" + strconv.Itoa(column)] = 1
 	energy_matrix[line][column] = 1
 
 	if state_matrix[line][column] == '.'{
@@ -115,14 +116,36 @@ func reset_energy_matrix(energy_matrix [][]int){
 	}
 }
 
-func part1(state_matrix []string, energy_matrix [][]int, nb_line, nb_col int, mem_dic map[string]int){
+func part1(inputDay string) int{
+
+	var input = strings.TrimSuffix(inputDay, "\n")
+	var state_matrix = strings.Split(input, "\n")
+	var nb_line = len(state_matrix)
+	var nb_col = len(state_matrix[0])
+	energy_matrix := make([][]int, nb_line)
+	for i := range energy_matrix {
+		energy_matrix[i] = make([]int, nb_col)
+	}
+	mem_dic := make(map[string]int)
+
 	reset_energy_matrix(energy_matrix)
 	mem_dic = make(map[string]int)
 	energize_tiles(state_matrix, energy_matrix, 0, 0, nb_line, nb_col, "right", mem_dic)
-	fmt.Println(count_energized(energy_matrix))
+	return count_energized(energy_matrix)
 }
 
-func part2(state_matrix []string, energy_matrix [][]int, nb_line, nb_col int, mem_dic map[string]int){
+func part2(inputDay string) int{
+
+	var input = strings.TrimSuffix(inputDay, "\n")
+	var state_matrix = strings.Split(input, "\n")
+	var nb_line = len(state_matrix)
+	var nb_col = len(state_matrix[0])
+	energy_matrix := make([][]int, nb_line)
+	for i := range energy_matrix {
+		energy_matrix[i] = make([]int, nb_col)
+	}
+	mem_dic := make(map[string]int)
+
 	var sol = 0
 
 	for i := range nb_line{
@@ -154,20 +177,10 @@ func part2(state_matrix []string, energy_matrix [][]int, nb_line, nb_col int, me
 	}
 
 
-	fmt.Println(sol)
+	return sol
 }
 
 func main(){
-	var input = strings.TrimSuffix(inputDay, "\n")
-	var state_matrix = strings.Split(input, "\n")
-	var nb_line = len(state_matrix)
-	var nb_col = len(state_matrix[0])
-	energy_matrix := make([][]int, nb_line)
-	for i := range energy_matrix {
-		energy_matrix[i] = make([]int, nb_col)
-	}
-	mem_dic := make(map[string]int)
-
-	part2(state_matrix, energy_matrix, nb_line, nb_col, mem_dic)
-	part1(state_matrix, energy_matrix, nb_line, nb_col, mem_dic)
+	fmt.Println(part2(inputDay))
+	fmt.Println(part1(inputDay))
 }
