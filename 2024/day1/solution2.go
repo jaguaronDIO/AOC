@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"slices"
+	"math"
 )
 
 //go:embed input.txt
@@ -29,6 +31,31 @@ func main(){
 	
 	for k1, v1 := range map1{
 		sum = sum + v1 * k1 * map2[k1]
+	}
+	
+	fmt.Println(sum)
+
+	var s1 []int
+	var s2 []int
+	n = 0 
+
+	for _, line := range lines {
+		var numbers = strings.Split(line, "   ")
+
+		n, _ = strconv.Atoi(numbers[0])
+		s1 = append(s1, n)
+
+		n, _ = strconv.Atoi(numbers[1])
+		s2 = append(s2, n)
+}
+
+	slices.Sort(s1)
+	  
+	slices.Sort(s2)
+	
+	sum = 0
+	for i := range s1{
+		sum = sum + int(math.Abs(float64(s1[i] - s2[i])))
 	}
 	
 	fmt.Println(sum)
