@@ -1,0 +1,65 @@
+package main
+
+import (
+	_ "embed"
+	"fmt"
+	"strings"
+)
+
+//go:embed input.txt
+var inputDay string
+
+func main(){
+	var input = strings.TrimSuffix(inputDay, "\n")
+	var lines = strings.Split(input, "\n")
+
+	var two_parts []string
+	var game_parts []string
+	var cube_info []string
+
+	var desc string 
+	var num int
+
+	var r_sup = 12
+	var g_sup = 13
+	var b_sup = 14 
+
+	var r int
+	var g int
+	var b int 
+
+	var good bool
+
+	var res = 0 
+
+	for i, line := range lines {
+		two_parts = strings.Split(line, ": ")
+		game_parts = strings.Split(two_parts[1], "; ")
+		good = true
+		for _, part := range game_parts{
+			r = 0
+			g = 0
+			b = 0
+			cube_info = strings.Split(part, ", ")
+			for _, info := range cube_info{
+				fmt.Sscanf(info, "%d %s", &num, &desc)
+				if desc == "red" {
+					r = r + num
+				}
+				if desc == "blue" {
+					b = b+num
+				} 
+				if desc == "green" {
+					g = g+num
+				}
+			}
+			if r > r_sup || b > b_sup || g > g_sup{
+			good = false
+		} 
+		}
+		if good{
+			res = res + i + 1
+		}
+	}
+	fmt.Println(res)
+}
