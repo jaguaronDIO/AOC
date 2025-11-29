@@ -58,6 +58,7 @@ func main(){
 	}
 	fmt.Println(res)
 
+	res = 0
 
 	for i, line := range lines {
 		two_parts = strings.Split(line, ": ")
