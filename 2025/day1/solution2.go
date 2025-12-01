@@ -3,7 +3,6 @@ package main
 import (
 	_ "embed"
 	"fmt"
-	"math"
 	"strings"
 )
 
@@ -28,7 +27,9 @@ func count_zeros(dial_value int, lines []string) int{
 		}
 
 		if dial_value < 0{
-			dial_value = 100*(int(math.Abs(float64(dial_value/100)))) + dial_value
+			for dial_value < 0{
+				dial_value += 100
+			}
 		}else{
 			dial_value = dial_value%100
 		}
@@ -63,22 +64,22 @@ func part2(inputDay string) int{
 
 		if rl == 'L'{
 			for i := 0; i<shifting; i++{
-				if dial_value == 0{
+				switch dial_value{
+				case 0:
 					zero_number++
-				}
-				
-				dial_value--
-
-				if dial_value == -1{
+				case -1:
 					dial_value = 99
 				}
+				dial_value--
 			}
 		}else{
 			for i := 0; i<shifting; i++{
 				if dial_value == 0 {
 					zero_number++
 				}
+
 				dial_value++
+
 				if dial_value == 100{
 					dial_value = 0
 				}
