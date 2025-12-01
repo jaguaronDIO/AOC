@@ -72,16 +72,20 @@ func part2(inputDay string) int{
 		}
 
 		if dial_value < 0{
-			bowser = int(math.Abs(float64(dial_value)))
-			bowser = 1 + bowser/100
-			dial_value = 100*bowser + dial_value
-			zero_number = zero_number + bowser
+			bowser = 0
+			for dial_value <0 {
+				dial_value = dial_value+100
+				bowser++
+			}
+			zero_number = zero_number+bowser
 		}else if dial_value >= 100{
-			bowser = dial_value/100
-			dial_value = dial_value - 100*bowser
-			zero_number = zero_number + bowser
+			bowser = 0
+			for dial_value >=100 {
+				dial_value = dial_value-100
+				bowser++
+			}
+			zero_number = zero_number+bowser
 		}
-
 	}
 
 	return zero_number
