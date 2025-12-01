@@ -57,35 +57,35 @@ func part2(inputDay string) int{
 	var zero_number = 0
 	var rl byte
 	var shifting int
-	var bowser int
-	if dial_value == 0{
-		zero_number++
-	}
 
 	for _, line := range lines{
 		fmt.Sscanf(line, "%c%d", &rl, &shifting)
 
 		if rl == 'L'{
-			dial_value = dial_value - shifting
+			for i := 0; i<shifting; i++{
+				if dial_value == 0{
+					zero_number++
+				}
+				
+				dial_value--
+
+				if dial_value == -1{
+					dial_value = 99
+				}
+			}
 		}else{
-			dial_value = dial_value + shifting
+			for i := 0; i<shifting; i++{
+				if dial_value == 0 {
+					zero_number++
+				}
+				dial_value++
+				if dial_value == 100{
+					dial_value = 0
+				}
+			}
 		}
 
-		if dial_value < 0{
-			bowser = 0
-			for dial_value <0 {
-				dial_value = dial_value+100
-				bowser++
-			}
-			zero_number = zero_number+bowser
-		}else if dial_value >= 100{
-			bowser = 0
-			for dial_value >=100 {
-				dial_value = dial_value-100
-				bowser++
-			}
-			zero_number = zero_number+bowser
-		}
+		
 	}
 
 	return zero_number
