@@ -24,3 +24,19 @@ func TestExamplePart2(t *testing.T){
         t.Errorf("Exemple part 2 : expected %d returned %d", expected, res)
     }
 }
+
+func TestInputPart1(t *testing.T){
+	var expected = 17316 
+    var res = part1(inputDay)
+    if res != expected{
+        t.Errorf("Input part 1 : expected %d returned %d", expected, res)
+    }
+}
+
+func TestInputPart2(t *testing.T){
+	var expected = 171741365473332 
+    var res = part2(inputDay)
+    if res != expected{
+        t.Errorf("Input part 2 : expected %d returned %d", expected, res)
+    }
+}
