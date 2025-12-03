@@ -12,7 +12,7 @@ import (
 //go:embed input.txt
 var inputDay string
 
-func main(){
+func part1(inputDay string) int{
 	var input = strings.TrimSuffix(inputDay, "\n")
 	var lines = strings.Split(input, "\n")
 	map1 := make(map[int]int)
@@ -32,9 +32,14 @@ func main(){
 	for k1, v1 := range map1{
 		sum = sum + v1 * k1 * map2[k1]
 	}
-	
-	fmt.Println(sum)
+	return sum
+}
 
+func part2(inputDay string) int{
+	var input = strings.TrimSuffix(inputDay, "\n")
+	var lines = strings.Split(input, "\n")
+	var n int 
+	var sum = 0
 	var s1 []int
 	var s2 []int
 	n = 0 
@@ -57,6 +62,10 @@ func main(){
 	for i := range s1{
 		sum = sum + int(math.Abs(float64(s1[i] - s2[i])))
 	}
-	
-	fmt.Println(sum)
+	return sum
+}
+
+func main(){
+	fmt.Println(part2(inputDay))
+	fmt.Println(part1(inputDay))
 }
