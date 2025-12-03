@@ -3,6 +3,7 @@ package main
 import (
 	_ "embed"
 	"fmt"
+	"strings"
 )
 
 //go:embed input.txt
@@ -10,11 +11,13 @@ var inputDay string
 
 
 func part1(inputDay string) int{
-	return 0
+	var input = strings.TrimSuffix(inputDay, "\n")
+	return len(input)
 }
 
 func part2(inputDay string) int{
-	return 0
+	var input = strings.TrimSuffix(inputDay, "\n")
+	return len(input)
 }
 
 func main(){
