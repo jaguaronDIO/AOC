@@ -20,6 +20,7 @@ func part1(inputDay string) int{
 	var actual_battery = 0
 	var i_max = 0
 	var total = 0
+	var bank_number int
 
 	for _, bank := range banks {
 		for i := range bank {
@@ -32,10 +33,15 @@ func part1(inputDay string) int{
 		}
 
 		if i_max == len_bank-1{
-			total = total + slices.Max(bank_tab[:i_max])*10 + max
+			bank_number = slices.Max(bank_tab[:i_max])*10 + max
+			total = total + bank_number
 		} else{
-			total = total + max*10 + slices.Max(bank_tab[i_max:])
+			bank_number = max*10 + slices.Max(bank_tab[i_max+1:])
+			total = total + bank_number
 		}
+
+		i_max = 0
+		max = 0
 
 	}
 	return total
