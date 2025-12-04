@@ -59,30 +59,42 @@ func part2(inputDay string) int{
 	}
 
 	var current_i, current_j int
+	var continuer = true
 
-	for i_line, line := range grid_copy{
-		for j_col, element := range line{
-			if element == '@'{
-				neighbor_number = 0
-				for i:=-1; i<=1;i++{
-					for j:=-1; j<=1;j++{
-						current_i = i_line+i
-						current_j = j_col+j
-						if current_i < nb_lines && current_i >= 0 && current_j<nb_col && current_j>=0 {
-							if !(i == 0 && j == 0) && (grid_copy[current_i][current_j]=='@' || grid_copy[current_i][current_j]=='x'){
-								neighbor_number++
+	for  continuer{ 
+		continuer = false
+		for i_line, line := range grid_copy{
+			for j_col, element := range line{
+				if element == '@'{
+					neighbor_number = 0
+					for i:=-1; i<=1;i++{
+						for j:=-1; j<=1;j++{
+							current_i = i_line+i
+							current_j = j_col+j
+							if current_i < nb_lines && current_i >= 0 && current_j<nb_col && current_j>=0 {
+								if !(i == 0 && j == 0) && (grid_copy[current_i][current_j]=='@' || grid_copy[current_i][current_j]=='x'){
+									neighbor_number++
+								}
 							}
 						}
 					}
+					if neighbor_number < 4{
+						total++
+						grid_copy[i_line][j_col] = 'x'
+					}
 				}
-				if neighbor_number < 4{
-					total++
-					grid_copy[i_line][j_col] = 'x'
+			}
+		}
+
+		for i := range nb_lines{
+			for j := range nb_col{
+				if grid_copy[i][j] == 'x'{
+					continuer = true
+					grid_copy[i][j] = '.'
 				}
 			}
 		}
 	}
-
 	return total
 }
 
