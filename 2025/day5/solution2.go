@@ -89,9 +89,8 @@ func part2(inputDay string) int{
 				r_copy.start = fresh[j].stop + 1
 			}
 		}
-
-		if r_copy.stop > r_copy.start{
-			total = total + r_copy.stop-r_copy.start
+		if r_copy.stop >= r_copy.start{
+			total = total + r_copy.stop-r_copy.start + 1
 		}
 	}
 
