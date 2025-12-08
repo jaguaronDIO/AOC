@@ -119,7 +119,11 @@ func part1(inputDay string, nb_connections int) int{
 	var total = 1
 
 	for i := range 3{
-		total *= len(circuits[i])
+		if len(circuits[i]) == 0{
+			continue
+		} else{
+			total *= len(circuits[i])
+		}
 	}
 	
 	return total
