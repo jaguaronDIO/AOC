@@ -71,66 +71,17 @@ func part1(inputDay string, nb_connections int) int{
 		return distance_map[link_sorted[i]] < distance_map[link_sorted[j]]
 	})
 
-	var circuits = make([]map[int]bool, nb_connections)
+	var len_lines = len(lines)
+	var graph_list = make([][]int, len_lines)
 
-	for i := range nb_connections{
-		circuits[i] = make(map[int]bool)
-	}
-	var current_circuit int
-	var i_contains, j_contains bool
-
-	for _, e :=range link_sorted[:nb_connections]{
-		current_circuit = 0
-		i_contains = circuits[current_circuit][e.i]
-		j_contains = circuits[current_circuit][e.j]
-		for !i_contains && !j_contains{
-			if len(circuits[current_circuit]) == 0{
-				circuits[current_circuit][e.i] = true
-				circuits[current_circuit][e.j] = true
-				break
-			}
-			current_circuit++
-			i_contains = circuits[current_circuit][e.i]
-			j_contains = circuits[current_circuit][e.j]
-		}
-
-		if i_contains && j_contains{
-			continue
-		}else if i_contains{
-			circuits[current_circuit][e.j] = true
-		} else if j_contains{
-			circuits[current_circuit][e.i] = true
-		}
+	for _, e := range link_sorted{
+		graph_list[e.i] = append(graph_list[e.i], e.j)
+		graph_list[e.j] = append(graph_list[e.j], e.i)
 	}
 
-	for i, circuit := range circuits{
-		for key := range circuit{
-			for j:=i+1; j<nb_connections; j++{
-				if circuits[j][key]{
-
-					for k,v := range circuits[j]{
-						circuits[i][k] = v
-						circuits[j][k] = false
-					}
-				}
-			}
-		}
-	}
 	
-	sort.SliceStable(circuits, func(i, j int) bool {
-		return len(circuits[i]) > len(circuits[j])
-	})
-
+	
 	var total = 1
-
-	for i := range 3{
-		if len(circuits[i]) == 0{
-			continue
-		} else{
-			total *= len(circuits[i])
-		}
-	}
-	
 	return total
 }
 
