@@ -4,7 +4,6 @@ import (
 	_ "embed"
 	"fmt"
 	"math"
-	"slices"
 	"sort"
 	"strings"
 )
@@ -72,41 +71,47 @@ func part1(inputDay string, nb_connections int) int{
 		return distance_map[link_sorted[i]] < distance_map[link_sorted[j]]
 	})
 
-	var circuits = make([][]int, nb_connections)
+	var circuits = make([]map[int]bool, nb_connections)
+
+	for i := range nb_connections{
+		circuits[i] = make(map[int]bool)
+	}
 	var current_circuit int
 	var i_contains, j_contains bool
 
 	for _, e :=range link_sorted[:nb_connections]{
 		current_circuit = 0
-		i_contains = slices.Contains(circuits[current_circuit], e.i)
-		j_contains = slices.Contains(circuits[current_circuit], e.j)
+		i_contains = circuits[current_circuit][e.i]
+		j_contains = circuits[current_circuit][e.j]
 		for !i_contains && !j_contains{
 			if len(circuits[current_circuit]) == 0{
-				circuits[current_circuit] = append(circuits[current_circuit], e.i)
-				circuits[current_circuit] = append(circuits[current_circuit], e.j)
+				circuits[current_circuit][e.i] = true
+				circuits[current_circuit][e.j] = true
 				break
 			}
 			current_circuit++
-			i_contains = slices.Contains(circuits[current_circuit], e.i)
-			j_contains = slices.Contains(circuits[current_circuit], e.j)
+			i_contains = circuits[current_circuit][e.i]
+			j_contains = circuits[current_circuit][e.j]
 		}
 
 		if i_contains && j_contains{
 			continue
 		}else if i_contains{
-			circuits[current_circuit] = append(circuits[current_circuit], e.j)
+			circuits[current_circuit][e.j] = true
 		} else if j_contains{
-			circuits[current_circuit] = append(circuits[current_circuit], e.i)
+			circuits[current_circuit][e.i] = true
 		}
 	}
 
 	for i, circuit := range circuits{
-		for _, jb := range circuit{
+		for key := range circuit{
 			for j:=i+1; j<nb_connections; j++{
-				if slices.Contains(circuits[j], jb){
-					circuits[i] = append(circuit, circuits[j]...)
-					circuits[i] = removeDuplicateValues(circuits[i])
-					circuits[j] = circuits[j][:0]
+				if circuits[j][key]{
+
+					for k,v := range circuits[j]{
+						circuits[i][k] = v
+						circuits[j][k] = false
+					}
 				}
 			}
 		}
