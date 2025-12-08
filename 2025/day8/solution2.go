@@ -23,6 +23,18 @@ type Link struct{
 //go:embed input.txt
 var inputDay string
 
+func removeDuplicateValues(intSlice []int) []int {
+    keys := make(map[int]bool)
+    list := []int{}
+
+    for _, entry := range intSlice {
+        if _, value := keys[entry]; !value {
+            keys[entry] = true
+            list = append(list, entry)
+        }
+    }
+    return list
+}
 
 func part1(inputDay string, nb_connections int) int{
 	var input = strings.TrimSuffix(inputDay, "\n")
@@ -50,7 +62,7 @@ func part1(inputDay string, nb_connections int) int{
 		}
 	}
 
-	var link_sorted = make([]Link, len(distance_map))
+	var link_sorted []Link
 
 	for link := range distance_map{
 		link_sorted = append(link_sorted, link)
@@ -92,7 +104,9 @@ func part1(inputDay string, nb_connections int) int{
 		for _, jb := range circuit{
 			for j:=i+1; j<nb_connections; j++{
 				if slices.Contains(circuits[j], jb){
-					circuit = append(circuit, circuits[j]...)
+					circuits[i] = append(circuit, circuits[j]...)
+					circuits[i] = removeDuplicateValues(circuits[i])
+					circuits[j] = circuits[j][:0]
 				}
 			}
 		}
@@ -102,10 +116,10 @@ func part1(inputDay string, nb_connections int) int{
 		return len(circuits[i]) > len(circuits[j])
 	})
 
-	var total = 0
+	var total = 1
 
 	for i := range 3{
-		total += len(circuits[i])
+		total *= len(circuits[i])
 	}
 	
 	return total
