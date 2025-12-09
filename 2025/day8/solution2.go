@@ -22,17 +22,11 @@ type Link struct{
 //go:embed input.txt
 var inputDay string
 
-func removeDuplicateValues(intSlice []int) []int {
-    keys := make(map[int]bool)
-    list := []int{}
-
-    for _, entry := range intSlice {
-        if _, value := keys[entry]; !value {
-            keys[entry] = true
-            list = append(list, entry)
-        }
-    }
-    return list
+func get_random_key(dic map[int]bool) int{
+	for k:=range dic{
+		return k;
+	}
+	return -1
 }
 
 func part1(inputDay string, nb_connections int) int{
@@ -74,14 +68,53 @@ func part1(inputDay string, nb_connections int) int{
 	var len_lines = len(lines)
 	var graph_list = make([][]int, len_lines)
 
+	var not_visited = make(map[int]bool) 
+
 	for _, e := range link_sorted{
+		not_visited[e.i] = true
+		not_visited[e.j] = true
 		graph_list[e.i] = append(graph_list[e.i], e.j)
 		graph_list[e.j] = append(graph_list[e.j], e.i)
 	}
 
+
+
+	var file []int 
+
+	var current_node int
+
+	var current_circuit = 0
+
+	var circuits = make([][]int, len_lines)
+
+
+	for len(not_visited) != 0{
+		current_node = get_random_key(not_visited)
+		file = append(file, current_node)
+
+		for len(file) != 0{
+			delete(not_visited, current_node)
+			circuits[current_circuit] = append(circuits[current_circuit], current_node)
+
+			file = file[1:]
+			file = append(file, graph_list[current_node]...)
+			current_node = file[0]
+		}
+
+		current_circuit++
+	}
+
+	sort.SliceStable(circuits, func(i, j int) bool {
+		return len(circuits[i]) > len(circuits[j])
+	})
+
 	
 	
 	var total = 1
+
+	for i := range 3{
+		total *= len(circuits[i])
+	}
 	return total
 }
 
