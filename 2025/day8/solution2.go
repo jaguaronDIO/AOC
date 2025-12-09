@@ -70,14 +70,14 @@ func part1(inputDay string, nb_connections int) int{
 
 	var not_visited = make(map[int]bool) 
 
-	for _, e := range link_sorted{
+	for _, e := range link_sorted[:nb_connections]{
 		not_visited[e.i] = true
 		not_visited[e.j] = true
 		graph_list[e.i] = append(graph_list[e.i], e.j)
 		graph_list[e.j] = append(graph_list[e.j], e.i)
 	}
 
-
+	var circuits = make([][]int, len_lines)
 
 	var file []int 
 
@@ -85,20 +85,18 @@ func part1(inputDay string, nb_connections int) int{
 
 	var current_circuit = 0
 
-	var circuits = make([][]int, len_lines)
 
 
 	for len(not_visited) != 0{
-		current_node = get_random_key(not_visited)
-		file = append(file, current_node)
-
+		file = append(file, get_random_key(not_visited))
 		for len(file) != 0{
-			delete(not_visited, current_node)
-			circuits[current_circuit] = append(circuits[current_circuit], current_node)
-
-			file = file[1:]
-			file = append(file, graph_list[current_node]...)
 			current_node = file[0]
+			if not_visited[current_node]{
+				delete(not_visited, current_node)
+				circuits[current_circuit] = append(circuits[current_circuit], current_node)
+				file = append(file, graph_list[current_node]...)
+			} 
+			file = file[1:]
 		}
 
 		current_circuit++
