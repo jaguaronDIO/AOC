@@ -160,13 +160,10 @@ func part2(inputDay string) int{
 		return distance_map[link_sorted[i]] < distance_map[link_sorted[j]]
 	})
 
-	var visited = make(map[int]int) 
-
 	var circuits = make(map[int]set)
 
-	var i_in bool
-	var j_in bool
-
+	var i_in,j_in bool
+	var set_posi, set_posj int
 
 	var current_set = 1
 
@@ -178,59 +175,30 @@ func part2(inputDay string) int{
 
 	var e Link
 
-	var tmp int
-
 	for !(len(circuits[current_set-1]) == len_lines && len(circuits) == 1){
 		if indice == len_links{
 			indice = 0
+			break
 		}
 		e = link_sorted[indice]
-		i_in = false
-		j_in = false
-		if !(visited[e.i] != 0 && visited[e.i] == visited[e.j]){
-			for k, v := range circuits{
-				if i_in && j_in{
-					break
-				}
-				if !i_in{
-					if v[e.i]{
-						i_in = true
-						visited[e.i] = k
-					}
-				} 
-				if !j_in{
-					if v[e.j]{
-						j_in = true
-						visited[e.j] = k
-					}
-				}
-			}
-			if i_in && j_in{
-				if visited[e.i] != visited[e.j]{
-					tmp = visited[e.j]
-					for k,v := range circuits[visited[e.j]]{
-						circuits[visited[e.i]][k] = v
-						visited[k] = visited[e.i]
-					}
-					delete(circuits, tmp)
-				}
-			}else if i_in && !j_in{
-				circuits[visited[e.i]][e.j] = true
-				visited[e.j] = visited[e.i]
-			}else if !i_in && j_in{
-				circuits[visited[e.j]][e.i] = true
-				visited[e.i] = visited[e.j]
-			} else{
-				circuits[current_set]= make(set)
-				circuits[current_set][e.i] = true
-				circuits[current_set][e.j] = true
-				visited[e.i] = current_set
-				visited[e.j] = current_set
-				current_set++
-			}
+
+		i_in, set_posi = is_in_circuits(circuits, e.i)
+		j_in, set_posj = is_in_circuits(circuits, e.j)
+
+		if i_in && j_in && set_posi != set_posj{
+			union_set(circuits[set_posi], circuits[set_posj])
+			delete(circuits, set_posi)
+		}else if i_in && !j_in{
+			circuits[set_posi][e.j] = true
+		} else if !i_in && j_in{
+			circuits[set_posj][e.i] = true
+		} else if !i_in && !j_in{
+			circuits[current_set] = make(set)
+			circuits[current_set][e.i] = true
+			circuits[current_set][e.j] = true
+			current_set++
 		}
 		indice++
-		
 	}
 
 	return coord_tab[e.i].x * coord_tab[e.j].x
