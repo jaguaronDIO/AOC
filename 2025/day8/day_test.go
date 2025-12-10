@@ -26,8 +26,8 @@ func TestExamplePart2(t *testing.T){
 }
 
 // func TestInputPart1(t *testing.T){
-// 	var expected = 0 
-//     var res = part1(inputDay)
+// 	var expected = 175440 
+//     var res = part1(inputDay, 1000)
 //     if res != expected{
 //         t.Errorf("Input part 1 : expected %d returned %d", expected, res)
 //     }

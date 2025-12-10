@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	_ "embed"
 	"fmt"
 	"math"
@@ -21,13 +22,6 @@ type Link struct{
 
 //go:embed input.txt
 var inputDay string
-
-func get_random_key(dic map[int]bool) int{
-	for k:=range dic{
-		return k;
-	}
-	return -1
-}
 
 func part1(inputDay string, nb_connections int) int{
 	var input = strings.TrimSuffix(inputDay, "\n")
@@ -65,53 +59,65 @@ func part1(inputDay string, nb_connections int) int{
 		return distance_map[link_sorted[i]] < distance_map[link_sorted[j]]
 	})
 
-	var len_lines = len(lines)
-	var graph_list = make([][]int, len_lines)
+	var visited = make(map[int]int) 
 
-	var not_visited = make(map[int]bool) 
+	var circuits = make(map[int]map[int]bool)
+
+	var i_in bool
+	var j_in bool
+
+
+	var current_set = 1
 
 	for _, e := range link_sorted[:nb_connections]{
-		not_visited[e.i] = true
-		not_visited[e.j] = true
-		graph_list[e.i] = append(graph_list[e.i], e.j)
-		graph_list[e.j] = append(graph_list[e.j], e.i)
-	}
-
-	var circuits = make([][]int, len_lines)
-
-	var file []int 
-
-	var current_node int
-
-	var current_circuit = 0
-
-
-
-	for len(not_visited) != 0{
-		file = append(file, get_random_key(not_visited))
-		for len(file) != 0{
-			current_node = file[0]
-			if not_visited[current_node]{
-				delete(not_visited, current_node)
-				circuits[current_circuit] = append(circuits[current_circuit], current_node)
-				file = append(file, graph_list[current_node]...)
+		i_in = false
+		j_in = false
+		for k, v := range circuits{
+			if i_in && j_in{
+				break
+			}
+			if !i_in{
+				if v[e.i]{
+					i_in = true
+					visited[e.i] = k
+				}
 			} 
-			file = file[1:]
+			if !j_in{
+				if v[e.j]{
+					j_in = true
+					visited[e.j] = k
+				}
+			}
 		}
-
-		current_circuit++
+		if i_in && j_in{
+			maps.Copy(circuits[visited[e.i]], circuits[visited[e.j]])
+			delete(circuits, visited[e.j])
+		}else if i_in && !j_in{
+			circuits[visited[e.i]][e.j] = true
+		}else if !i_in && j_in{
+			circuits[visited[e.j]][e.i] = true
+		} else{
+			circuits[current_set]= make(map[int]bool)
+			circuits[current_set][e.i] = true
+			circuits[current_set][e.j] = true
+			current_set++
+		}
 	}
 
-	sort.SliceStable(circuits, func(i, j int) bool {
-		return len(circuits[i]) > len(circuits[j])
-	})
+	var sets_sorted []int
 
-	
+	for k :=range circuits{
+		sets_sorted = append(sets_sorted, k)
+	}
+
+	sort.SliceStable(sets_sorted, func(i, j int) bool {
+		return len(circuits[sets_sorted[i]]) > len(circuits[sets_sorted[j]])
+	})
 	
 	var total = 1
 
 	for i := range 3{
-		total *= len(circuits[i])
+		total *= len(circuits[sets_sorted[i]])
 	}
 	return total
 }
