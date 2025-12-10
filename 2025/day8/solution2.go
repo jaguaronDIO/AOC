@@ -178,7 +178,7 @@ func part2(inputDay string) int{
 
 	var e Link
 
-	for !(len(visited) == len_lines && len(circuits) == 1){
+	for !(len(circuits[current_set-1]) == len_lines && len(circuits) == 1){
 		if indice == len_links{
 			indice = 0
 		}
