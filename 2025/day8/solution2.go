@@ -90,8 +90,10 @@ func part1(inputDay string, nb_connections int) int{
 			}
 		}
 		if i_in && j_in{
-			maps.Copy(circuits[visited[e.i]], circuits[visited[e.j]])
-			delete(circuits, visited[e.j])
+			if visited[e.i] != visited[e.j]{
+				maps.Copy(circuits[visited[e.i]], circuits[visited[e.j]])
+				delete(circuits, visited[e.j])
+			}
 		}else if i_in && !j_in{
 			circuits[visited[e.i]][e.j] = true
 		}else if !i_in && j_in{
@@ -102,6 +104,7 @@ func part1(inputDay string, nb_connections int) int{
 			circuits[current_set][e.j] = true
 			current_set++
 		}
+		fmt.Println(circuits, e)
 	}
 
 	var sets_sorted []int
