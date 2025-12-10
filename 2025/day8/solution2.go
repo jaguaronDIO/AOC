@@ -9,6 +9,8 @@ import (
 	"strings"
 )
 
+type set map[int]bool
+
 type Coord struct{
 	x int
 	y int
@@ -22,6 +24,24 @@ type Link struct{
 
 //go:embed input.txt
 var inputDay string
+
+func is_in_circuits(circuits map[int]set, i int) (bool, int){
+	var is_in = false
+	var set_number int
+	for k,v := range circuits{
+		if v[i]{
+			is_in = true
+			set_number = k
+			break
+		}
+	}
+	return is_in, set_number
+}
+
+func union_set(set1, set2 set){
+	// set1 into set2
+	maps.Copy(set2, set1)
+}
 
 func part1(inputDay string, nb_connections int) int{
 	var input = strings.TrimSuffix(inputDay, "\n")
@@ -59,47 +79,27 @@ func part1(inputDay string, nb_connections int) int{
 		return distance_map[link_sorted[i]] < distance_map[link_sorted[j]]
 	})
 
-	var visited = make(map[int]int) 
+	var circuits = make(map[int]set)
 
-	var circuits = make(map[int]map[int]bool)
-
-	var i_in bool
-	var j_in bool
-
+	var i_in,j_in bool
+	var set_posi, set_posj int
 
 	var current_set = 1
 
+
 	for _, e := range link_sorted[:nb_connections]{
-		i_in = false
-		j_in = false
-		for k, v := range circuits{
-			if i_in && j_in{
-				break
-			}
-			if !i_in{
-				if v[e.i]{
-					i_in = true
-					visited[e.i] = k
-				}
-			} 
-			if !j_in{
-				if v[e.j]{
-					j_in = true
-					visited[e.j] = k
-				}
-			}
-		}
-		if i_in && j_in{
-			if visited[e.i] != visited[e.j]{
-				maps.Copy(circuits[visited[e.i]], circuits[visited[e.j]])
-				delete(circuits, visited[e.j])
-			}
+		i_in, set_posi = is_in_circuits(circuits, e.i)
+		j_in, set_posj = is_in_circuits(circuits, e.j)
+
+		if i_in && j_in && set_posi != set_posj{
+			union_set(circuits[set_posi], circuits[set_posj])
+			delete(circuits, set_posi)
 		}else if i_in && !j_in{
-			circuits[visited[e.i]][e.j] = true
-		}else if !i_in && j_in{
-			circuits[visited[e.j]][e.i] = true
-		} else{
-			circuits[current_set]= make(map[int]bool)
+			circuits[set_posi][e.j] = true
+		} else if !i_in && j_in{
+			circuits[set_posj][e.i] = true
+		} else if !i_in && !j_in{
+			circuits[current_set] = make(set)
 			circuits[current_set][e.i] = true
 			circuits[current_set][e.j] = true
 			current_set++
@@ -162,7 +162,7 @@ func part2(inputDay string) int{
 
 	var visited = make(map[int]int) 
 
-	var circuits = make(map[int]map[int]bool)
+	var circuits = make(map[int]set)
 
 	var i_in bool
 	var j_in bool
@@ -221,7 +221,7 @@ func part2(inputDay string) int{
 				circuits[visited[e.j]][e.i] = true
 				visited[e.i] = visited[e.j]
 			} else{
-				circuits[current_set]= make(map[int]bool)
+				circuits[current_set]= make(set)
 				circuits[current_set][e.i] = true
 				circuits[current_set][e.j] = true
 				visited[e.i] = current_set
