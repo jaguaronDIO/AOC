@@ -1,9 +1,9 @@
 package main
 
 import (
-	"maps"
 	_ "embed"
 	"fmt"
+	"maps"
 	"math"
 	"sort"
 	"strings"
@@ -175,10 +175,22 @@ func part2(inputDay string) int{
 
 	var e Link
 
-	for !(len(circuits[current_set-1]) == len_lines && len(circuits) == 1){
+	var continuer = true
+
+	for continuer{
+		if len(circuits) == 1{
+			for _, v :=range circuits{
+				if len(v) == len_lines {
+					continuer = false
+					break	
+				}
+			}
+			if !continuer {
+				break
+			}
+		}
 		if indice == len_links{
 			indice = 0
-			break
 		}
 		e = link_sorted[indice]
 
