@@ -174,10 +174,12 @@ func part2(inputDay string) int{
 
 	var len_lines = len(lines)
 
+	var len_links = len(link_sorted)
+
 	var e Link
 
 	for !(len(visited) == len_lines && len(circuits) == 1){
-		if indice == len_lines{
+		if indice == len_links{
 			indice = 0
 		}
 		e = link_sorted[indice]
