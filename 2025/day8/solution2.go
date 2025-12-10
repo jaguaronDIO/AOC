@@ -104,7 +104,6 @@ func part1(inputDay string, nb_connections int) int{
 			circuits[current_set][e.j] = true
 			current_set++
 		}
-		fmt.Println(circuits, e)
 	}
 
 	var sets_sorted []int
