@@ -186,8 +186,8 @@ func part2(inputDay string) int{
 		j_in, set_posj = is_in_circuits(circuits, e.j)
 
 		if i_in && j_in && set_posi != set_posj{
-			union_set(circuits[set_posi], circuits[set_posj])
-			delete(circuits, set_posi)
+			union_set(circuits[set_posj], circuits[set_posi])
+			delete(circuits, set_posj)
 		}else if i_in && !j_in{
 			circuits[set_posi][e.j] = true
 		} else if !i_in && j_in{
