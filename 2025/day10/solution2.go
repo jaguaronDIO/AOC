@@ -1,0 +1,94 @@
+package main
+
+import (
+	_ "embed"
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+)
+
+type node struct{
+	button, depth, indicator_light int
+}
+
+//go:embed input.txt
+var inputDay string
+
+func button_to_int(button string) int{
+	var len_button = len(button)
+	var indices = strings.Split(button[1:len_button-1], ",")
+	var button_int, current_int int 
+	for _, e := range indices{
+		current_int, _ = strconv.Atoi(e)
+		button_int += int(math.Pow(float64(2), float64(current_int)))
+	}
+
+	return button_int
+}
+
+func indicator_light_to_int(indicator_light string) int {
+	var len_indicator_light = len(indicator_light)
+	var without_brackets = indicator_light[1:len_indicator_light-1]
+	var indicator_light_int int 
+	for i, e := range without_brackets{
+		if e == '#'{
+			indicator_light_int += int(math.Pow(float64(2), float64(i)))
+		}
+	}
+
+	return indicator_light_int
+}
+
+func fewest_presses(indicator_light int, buttons []int) int {
+	var file []node 
+	var current_node node
+	file = append(file, current_node)
+
+	for len(file) > 0{
+		current_node = file[0]
+		current_node.indicator_light = current_node.button^current_node.indicator_light
+		if current_node.indicator_light == indicator_light{
+			return current_node.depth
+		}
+		file = file[1:]
+		current_node.depth++
+		for _, e := range buttons{
+			current_node.button = e 
+			file = append(file, current_node)
+		}
+	}
+	return -1
+}
+
+
+func part1(inputDay string) int{
+	var input = strings.TrimSuffix(inputDay, "\n")
+	var lines = strings.Split(input, "\n")
+	var line_split []string
+
+	var buttons []int
+
+	var indicator_light, len_line_split, total int
+
+	for _, line := range lines{
+		line_split = strings.Fields(line)
+		indicator_light = indicator_light_to_int(line_split[0])
+		len_line_split = len(line_split)
+		for i := 1; i < len_line_split-1; i++{
+			buttons = append(buttons, button_to_int(line_split[i]))
+		}
+		total += fewest_presses(indicator_light, buttons)
+		buttons = buttons[:0]
+	}
+	return total
+}
+
+func part2(inputDay string) int{
+	return 0
+}
+
+func main(){
+	fmt.Println(part2(inputDay))
+	fmt.Println(part1(inputDay))
+}
