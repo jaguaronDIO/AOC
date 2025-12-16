@@ -12,8 +12,6 @@ type node struct{
 	button, indicator_light, depth int
 }
 
-var BIG = 30
-
 //go:embed input.txt
 var inputDay string
 
@@ -129,28 +127,30 @@ func all_less_than_zeroes(joltage []int) bool{
 }
 
 func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) int{
+	var joltage_copy = make([]int, len(joltage))
+	copy(joltage_copy, joltage)	
 
-	var joltage_key = joltage_to_key(joltage) 
-	if mem[joltage_key] != 0{
-		return mem[joltage_key]
+	var joltage_key = joltage_to_key(joltage_copy) 
+	if v, ok := mem[joltage_key]; ok {
+		return v
 	}
-	if all_less_than_zeroes(joltage){
+	if all_less_than_zeroes(joltage_copy){
 		mem[joltage_key] = 0
 		return mem[joltage_key]
 	}
 
 	var fp_input int
-	for i, e := range joltage{
+	for i, e := range joltage_copy{
 		if e%2 != 0{
 			fp_input += int(math.Pow(float64(2), float64(i)))
-			joltage[i]--
+			joltage_copy[i]--
 		}
-		joltage[i] /= 2
+		joltage_copy[i] /= 2
 	}
 
 	var fp = fewest_presses(fp_input, buttons)
 
-	mem[joltage_key] = 2*fewest_joltage_presses(joltage, buttons, mem) + len(fp)
+	mem[joltage_key] = 2*fewest_joltage_presses(joltage_copy, buttons, mem) + len(fp)
 	return mem[joltage_key]
 }
 
