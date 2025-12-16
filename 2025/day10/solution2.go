@@ -110,21 +110,48 @@ func joltage_to_tab(joltage string) []int {
 	return joltage_tab
 }
 
-func button_to_tab(button string) []int {
-	var len_button = len(button)
-	var indices = strings.Split(button[1:len_button-1], ",")
-	var button_tab []int 
-	var current_int int 
-	for _, e := range indices{
-		current_int, _ = strconv.Atoi(e)
-		button_tab = append(button_tab, current_int)
+func joltage_to_key(joltage []int) string{
+	var string_jolt string
+	for _, e := range joltage{
+		string_jolt += fmt.Sprint(e)
+		string_jolt += "|"
 	}
-
-	return button_tab
+	return string_jolt
 }
 
-func fewest_joltage_presses(joltage []int, buttons [][]int) int{
-	return 0
+func all_less_than_zeroes(joltage []int) bool{
+	for _, e := range joltage{
+		if e > 0{
+			return false
+		}
+	}
+	return true
+}
+
+func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) int{
+
+	var joltage_key = joltage_to_key(joltage) 
+	if mem[joltage_key] != 0{
+		return mem[joltage_key]
+	}
+	if all_less_than_zeroes(joltage){
+		mem[joltage_key] = 0
+		return mem[joltage_key]
+	}
+
+	var fp_input int
+	for i, e := range joltage{
+		if e%2 != 0{
+			fp_input += int(math.Pow(float64(2), float64(i)))
+			joltage[i]--
+		}
+		joltage[i] /= 2
+	}
+
+	var fp = fewest_presses(fp_input, buttons)
+
+	mem[joltage_key] = 2*fewest_joltage_presses(joltage, buttons, mem) + len(fp)
+	return mem[joltage_key]
 }
 
 func part2(inputDay string) int{
@@ -132,19 +159,21 @@ func part2(inputDay string) int{
 	var lines = strings.Split(input, "\n")
 	var line_split []string
 
-	var buttons = make([][]int, BIG)
+	var buttons []int
 	var joltage []int
 
 	var len_line_split, total int
+	var mem map[string]int
 
 	for _, line := range lines{
 		line_split = strings.Fields(line)
 		len_line_split = len(line_split)
 		joltage = joltage_to_tab(line_split[len_line_split-1])
 		for i := 1; i < len_line_split-1; i++{
-			buttons = append(buttons, button_to_tab(line_split[i]))
+			buttons = append(buttons, button_to_int(line_split[i]))
 		}
-		total += fewest_joltage_presses(joltage, buttons)
+		mem = make(map[string]int)
+		total += fewest_joltage_presses(joltage, buttons, mem)
 		buttons = buttons[:0]
 	}
 	return total
