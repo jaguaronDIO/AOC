@@ -7,10 +7,12 @@ import (
 	"strconv"
 	"strings"
 )
-
+ 
 type node struct{
 	button, depth, indicator_light int
 }
+
+var BIG = 30
 
 //go:embed input.txt
 var inputDay string
@@ -84,8 +86,58 @@ func part1(inputDay string) int{
 	return total
 }
 
-func part2(inputDay string) int{
+func joltage_to_tab(joltage string) []int {
+	var len_joltage = len(joltage)
+	var without_brackets = joltage[1:len_joltage-1]
+	var joltage_tab []int 
+	var current_int int
+	var joltage_split = strings.Split(without_brackets, ",")
+	for _, e := range joltage_split{
+		current_int, _ = strconv.Atoi(e)
+		joltage_tab = append(joltage_tab, current_int)
+	}
+
+	return joltage_tab
+}
+
+func button_to_tab(button string) []int {
+	var len_button = len(button)
+	var indices = strings.Split(button[1:len_button-1], ",")
+	var button_tab []int 
+	var current_int int 
+	for _, e := range indices{
+		current_int, _ = strconv.Atoi(e)
+		button_tab = append(button_tab, current_int)
+	}
+
+	return button_tab
+}
+
+func fewest_joltage_presses(joltage []int, buttons [][]int) int{
 	return 0
+}
+
+func part2(inputDay string) int{
+	var input = strings.TrimSuffix(inputDay, "\n")
+	var lines = strings.Split(input, "\n")
+	var line_split []string
+
+	var buttons = make([][]int, BIG)
+	var joltage []int
+
+	var len_line_split, total int
+
+	for _, line := range lines{
+		line_split = strings.Fields(line)
+		len_line_split = len(line_split)
+		joltage = joltage_to_tab(line_split[len_line_split-1])
+		for i := 1; i < len_line_split-1; i++{
+			buttons = append(buttons, button_to_tab(line_split[i]))
+		}
+		total += fewest_joltage_presses(joltage, buttons)
+		buttons = buttons[:0]
+	}
+	return total
 }
 
 func main(){
