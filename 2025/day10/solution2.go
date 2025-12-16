@@ -45,7 +45,9 @@ func indicator_light_to_int(indicator_light string) int {
 func fewest_presses(indicator_light int, buttons []int) int {
 	var file []node 
 	var current_node node
+	var mem = make(map[node]bool)
 	file = append(file, current_node)
+	mem[current_node] = true
 
 	for len(file) > 0{
 		current_node = file[0]
@@ -57,7 +59,10 @@ func fewest_presses(indicator_light int, buttons []int) int {
 		current_node.depth++
 		for _, e := range buttons{
 			current_node.button = e 
-			file = append(file, current_node)
+			if !mem[current_node]{
+				file = append(file, current_node)
+				mem[current_node] = true
+			}
 		}
 	}
 	return -1
