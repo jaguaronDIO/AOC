@@ -9,7 +9,7 @@ import (
 )
  
 type node struct{
-	button, depth, indicator_light int
+	button, indicator_light, depth int
 }
 
 var BIG = 30
@@ -42,30 +42,35 @@ func indicator_light_to_int(indicator_light string) int {
 	return indicator_light_int
 }
 
-func fewest_presses(indicator_light int, buttons []int) int {
+func fewest_presses(indicator_light int, buttons []int) []int {
 	var file []node 
-	var current_node node
-	var mem = make(map[node]bool)
+	var current_node, previous_node node
+	var path []int
+	var mem = make(map[node][]int)
 	file = append(file, current_node)
-	mem[current_node] = true
+	mem[current_node] = path
 
 	for len(file) > 0{
 		current_node = file[0]
+		previous_node = current_node
 		current_node.indicator_light = current_node.button^current_node.indicator_light
+		mem[current_node] = append(mem[current_node], mem[previous_node]...)
 		if current_node.indicator_light == indicator_light{
-			return current_node.depth
+			return mem[current_node]
 		}
 		file = file[1:]
+		previous_node = current_node
 		current_node.depth++
 		for _, e := range buttons{
-			current_node.button = e 
-			if !mem[current_node]{
+			current_node.button = e
+			if len(mem[current_node]) == 0{
 				file = append(file, current_node)
-				mem[current_node] = true
+				mem[current_node] = append(mem[current_node], mem[previous_node]...)
+				mem[current_node] = append(mem[current_node], current_node.button)
 			}
 		}
 	}
-	return -1
+	return nil
 }
 
 
@@ -85,7 +90,7 @@ func part1(inputDay string) int{
 		for i := 1; i < len_line_split-1; i++{
 			buttons = append(buttons, button_to_int(line_split[i]))
 		}
-		total += fewest_presses(indicator_light, buttons)
+		total += len(fewest_presses(indicator_light, buttons))
 		buttons = buttons[:0]
 	}
 	return total
