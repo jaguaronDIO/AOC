@@ -63,7 +63,7 @@ func fewest_presses(indicator_light int, buttons []int) map[int]int {
 		current_node.depth++
 		for _, e := range buttons{
 			current_node.button = e
-			if len(mem[current_node]) == 0{
+			if _, ok := mem[current_node]; !ok{
 				file = append(file, current_node)
 				mem[current_node] = make(map[int]int)
 				maps.Copy(mem[current_node], mem[previous_node])
