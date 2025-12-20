@@ -91,7 +91,11 @@ func part1(inputDay string) int{
 		for i := 1; i < len_line_split-1; i++{
 			buttons = append(buttons, button_to_int(line_split[i]))
 		}
-		total += len(fewest_presses(indicator_light, buttons))
+
+		for _, v := range fewest_presses(indicator_light, buttons){
+			total += v
+		}
+
 		buttons = buttons[:0]
 	}
 	return total
@@ -146,14 +150,28 @@ func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) in
 	for i, e := range joltage_copy{
 		if e%2 != 0{
 			fp_input += int(math.Pow(float64(2), float64(i)))
-			joltage_copy[i]--
 		}
-		joltage_copy[i] /= 2
 	}
 
 	var fp = fewest_presses(fp_input, buttons)
 
-	mem[joltage_key] = 2*fewest_joltage_presses(joltage_copy, buttons, mem) + len(fp)
+	for k,v := range fp{
+		for i := range joltage_copy{
+			joltage_copy[i] -= (int(math.Pow(float64(2), float64(i)))&k)*v
+		}
+	}
+
+	for i := range joltage_copy{
+		joltage_copy[i] /= 2
+	}
+
+	var tot_fp int 
+
+	for _,v := range fp{
+		tot_fp += v
+	}
+
+	mem[joltage_key] = 2*fewest_joltage_presses(joltage_copy, buttons, mem) + tot_fp
 	return mem[joltage_key]
 }
 
