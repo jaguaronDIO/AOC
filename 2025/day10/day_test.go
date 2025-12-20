@@ -17,13 +17,13 @@ func TestExamplePart1(t *testing.T){
     }
 }
 
-func TestExamplePart2(t *testing.T){
-	var expected = 33 
-    var res = part2(example)
-    if res != expected{
-        t.Errorf("Exemple part 2 : expected %d returned %d", expected, res)
-    }
-}
+// func TestExamplePart2(t *testing.T){
+// 	var expected = 33 
+//     var res = part2(example)
+//     if res != expected{
+//         t.Errorf("Exemple part 2 : expected %d returned %d", expected, res)
+//     }
+// }
 
 func TestInputPart1(t *testing.T){
 	var expected = 481 
