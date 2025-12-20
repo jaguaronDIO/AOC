@@ -157,7 +157,7 @@ func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) in
 
 	for k,v := range fp{
 		for i := range joltage_copy{
-			joltage_copy[i] -= (int(math.Pow(float64(2), float64(i)))&k)*v
+			joltage_copy[i] -= v*(int(math.Pow(float64(2), float64(i)))&k)/int(math.Pow(float64(2), float64(i)))
 		}
 	}
 
