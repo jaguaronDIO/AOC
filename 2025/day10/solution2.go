@@ -41,13 +41,15 @@ func indicator_light_to_int(indicator_light string) int {
 	return indicator_light_int
 }
 
-func fewest_presses(indicator_light int, buttons []int) map[int]int {
+func fewest_presses(indicator_light int, buttons []int) []map[int]int {
 	var file []node 
 	var current_node, previous_node node
 	var mem = make(map[node]map[int]int)
 	file = append(file, current_node)
 	mem[current_node] = make(map[int]int)
 	mem[current_node][0] = 1
+
+	var possibility_list []map[int]int
 
 	for len(file) > 0{
 		current_node = file[0]
@@ -56,7 +58,7 @@ func fewest_presses(indicator_light int, buttons []int) map[int]int {
 		mem[current_node] = make(map[int]int)
 		maps.Copy(mem[current_node], mem[previous_node])
 		if current_node.indicator_light == indicator_light{
-			return mem[current_node]
+			possibility_list = append(possibility_list, mem[current_node]) 
 		}
 		file = file[1:]
 		previous_node = current_node
@@ -71,7 +73,8 @@ func fewest_presses(indicator_light int, buttons []int) map[int]int {
 			}
 		}
 	}
-	return nil
+
+	return possibility_list
 }
 
 
@@ -92,7 +95,24 @@ func part1(inputDay string) int{
 			buttons = append(buttons, button_to_int(line_split[i]))
 		}
 
-		for _, v := range fewest_presses(indicator_light, buttons){
+		var best_buttons map[int]int
+		var best_number_presses = 100000
+		var tmp int
+
+		var aled = fewest_presses(indicator_light, buttons)
+
+		for _, v := range aled{
+			tmp = 0
+			for _, v2 := range v {
+				tmp += v2
+			}
+			if tmp < best_number_presses{
+				best_buttons = v
+				best_number_presses = tmp
+			}
+		}
+
+		for _, v := range best_buttons{
 			total += v
 		}
 
