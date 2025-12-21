@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -70,7 +71,7 @@ func fewest_presses(target int, buttons []int) []map[int]int {
         for i, b := range buttons {
             var new_state = state{
                 s.lights ^ b,
-                append([]int(nil), s.presses...),
+                slices.Clone(s.presses),
             }
             new_state.presses[i]++
             queue = append(queue, new_state)
