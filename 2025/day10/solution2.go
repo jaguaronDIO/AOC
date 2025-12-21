@@ -10,7 +10,7 @@ import (
 )
  
 type node struct{
-	button, indicator_light, depth int
+	button, indicator_light int
 }
 
 //go:embed input.txt
@@ -60,7 +60,7 @@ func fewest_presses(indicator_light int, buttons []int) map[int]int {
 		}
 		file = file[1:]
 		previous_node = current_node
-		current_node.depth++
+		
 		for _, e := range buttons{
 			current_node.button = e
 			if _, ok := mem[current_node]; !ok{
