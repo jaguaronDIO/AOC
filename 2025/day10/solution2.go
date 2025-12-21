@@ -42,34 +42,35 @@ func indicator_light_to_int(indicator_light string) int {
 }
 
 func fewest_presses(target int, buttons []int) []map[int]int {
-    queue := []state{{0, make([]int, len(buttons))}}
-    results := []map[int]int{}
-    visited := map[int]bool{} 
+    var queue = []state{{0, make([]int, len(buttons))}}
+    var results []map[int]int
+    var mem = map[int]bool{}
+	var m map[int]int
 
     for len(queue) > 0 {
         s := queue[0]
         queue = queue[1:]
 
         if s.lights == target {
-            m := map[int]int{}
-            for i, p := range s.presses {
-                if p > 0 {
-                    m[buttons[i]] = p
+            m = map[int]int{}
+            for i, v := range s.presses {
+                if v > 0 {
+                    m[buttons[i]] = v
                 }
             }
             results = append(results, m)
-            continue
+			continue
         }
 
-        if visited[s.lights] {
+        if mem[s.lights] {
             continue
         }
-        visited[s.lights] = true
+        mem[s.lights] = true
 
         for i, b := range buttons {
-            new_state := state{
-                lights: s.lights ^ b,
-                presses: append([]int(nil), s.presses...),
+            var new_state = state{
+                s.lights ^ b,
+                append([]int(nil), s.presses...),
             }
             new_state.presses[i]++
             queue = append(queue, new_state)
@@ -235,7 +236,7 @@ func part2(inputDay string) int{
 		for i := 1; i < len_line_split-1; i++{
 			buttons = append(buttons, button_to_int(line_split[i]))
 		}
-		mem = make(map[string]int)
+		mem = map[string]int{}
 		total += fewest_joltage_presses(joltage, buttons, mem)
 		fmt.Println(total)
 		buttons = buttons[:0]
