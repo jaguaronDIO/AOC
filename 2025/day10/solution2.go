@@ -1,17 +1,17 @@
 package main
 
 import (
-	"maps"
 	_ "embed"
 	"fmt"
 	"math"
 	"strconv"
 	"strings"
 )
- 
-type node struct{
-	button, indicator_light int
-}
+
+type state struct {
+        lights int
+        presses []int
+    }
 
 //go:embed input.txt
 var inputDay string
@@ -41,41 +41,44 @@ func indicator_light_to_int(indicator_light string) int {
 	return indicator_light_int
 }
 
-func fewest_presses(indicator_light int, buttons []int) []map[int]int {
-	var file []node 
-	var current_node, previous_node node
-	var mem = make(map[node]map[int]int)
-	file = append(file, current_node)
-	mem[current_node] = make(map[int]int)
-	mem[current_node][0] = 1
+func fewest_presses(target int, buttons []int) []map[int]int {
+    queue := []state{{0, make([]int, len(buttons))}}
+    results := []map[int]int{}
+    visited := map[int]bool{} 
 
-	var possibility_list []map[int]int
+    for len(queue) > 0 {
+        s := queue[0]
+        queue = queue[1:]
 
-	for len(file) > 0{
-		current_node = file[0]
-		previous_node = current_node
-		current_node.indicator_light = current_node.button^current_node.indicator_light
-		mem[current_node] = make(map[int]int)
-		maps.Copy(mem[current_node], mem[previous_node])
-		if current_node.indicator_light == indicator_light{
-			possibility_list = append(possibility_list, mem[current_node]) 
-		}
-		file = file[1:]
-		previous_node = current_node
-		
-		for _, e := range buttons{
-			current_node.button = e
-			if _, ok := mem[current_node]; !ok{
-				file = append(file, current_node)
-				mem[current_node] = make(map[int]int)
-				maps.Copy(mem[current_node], mem[previous_node])
-				mem[current_node][current_node.button]++
-			}
-		}
-	}
+        if s.lights == target {
+            m := map[int]int{}
+            for i, p := range s.presses {
+                if p > 0 {
+                    m[buttons[i]] = p
+                }
+            }
+            results = append(results, m)
+            continue
+        }
 
-	return possibility_list
+        if visited[s.lights] {
+            continue
+        }
+        visited[s.lights] = true
+
+        for i, b := range buttons {
+            new_state := state{
+                lights: s.lights ^ b,
+                presses: append([]int(nil), s.presses...),
+            }
+            new_state.presses[i]++
+            queue = append(queue, new_state)
+        }
+    }
+
+    return results
 }
+
 
 
 func part1(inputDay string) int{
@@ -179,6 +182,7 @@ func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) in
 	var tot_fp int 
 
 	var tmp int 
+	var best_fp_map map[int]int
 
 	for _, fp_map:=range fp{
 
@@ -202,9 +206,12 @@ func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) in
 		tmp = 2*fewest_joltage_presses(joltage_copy, buttons, mem) + tot_fp
 		if tmp < best_sol{
 			best_sol = tmp
+			best_fp_map = fp_map
 		}
 		copy(joltage_copy, joltage)	
 	}
+
+	fmt.Println(best_fp_map, best_sol)
 
 	mem[joltage_key] = best_sol
 	return mem[joltage_key]
@@ -230,6 +237,7 @@ func part2(inputDay string) int{
 		}
 		mem = make(map[string]int)
 		total += fewest_joltage_presses(joltage, buttons, mem)
+		fmt.Println(total)
 		buttons = buttons[:0]
 	}
 	return total
