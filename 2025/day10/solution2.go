@@ -175,23 +175,38 @@ func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) in
 
 	var fp = fewest_presses(fp_input, buttons)
 
-	for k,v := range fp{
-		for i := range joltage_copy{
-			joltage_copy[i] -= v*(int(math.Pow(float64(2), float64(i)))&k)/int(math.Pow(float64(2), float64(i)))
-		}
-	}
-
-	for i := range joltage_copy{
-		joltage_copy[i] /= 2
-	}
-
+	var best_sol = 10000
 	var tot_fp int 
 
-	for _,v := range fp{
-		tot_fp += v
+	var tmp int 
+
+	for _, fp_map:=range fp{
+
+
+		for k,v := range fp_map{
+			for i := range joltage_copy{
+				joltage_copy[i] -= v*(int(math.Pow(float64(2), float64(i)))&k)/int(math.Pow(float64(2), float64(i)))
+			}
+		}
+
+		for i := range joltage_copy{
+			joltage_copy[i] /= 2
+		}
+
+		tot_fp = 0 
+
+		for _,v := range fp_map{
+			tot_fp += v
+		}
+
+		tmp = 2*fewest_joltage_presses(joltage_copy, buttons, mem) + tot_fp
+		if tmp < best_sol{
+			best_sol = tmp
+		}
+		copy(joltage_copy, joltage)	
 	}
 
-	mem[joltage_key] = 2*fewest_joltage_presses(joltage_copy, buttons, mem) + tot_fp
+	mem[joltage_key] = best_sol
 	return mem[joltage_key]
 }
 
