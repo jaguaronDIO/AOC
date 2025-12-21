@@ -184,7 +184,6 @@ func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) in
 	var tot_fp int 
 
 	var tmp int 
-	var best_fp_map map[int]int
 
 	for _, fp_map:=range fp{
 
@@ -208,12 +207,9 @@ func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) in
 		tmp = 2*fewest_joltage_presses(joltage_copy, buttons, mem) + tot_fp
 		if tmp < best_sol{
 			best_sol = tmp
-			best_fp_map = fp_map
 		}
 		copy(joltage_copy, joltage)	
 	}
-
-	fmt.Println(best_fp_map, best_sol)
 
 	mem[joltage_key] = best_sol
 	return mem[joltage_key]
@@ -239,7 +235,6 @@ func part2(inputDay string) int{
 		}
 		mem = map[string]int{}
 		total += fewest_joltage_presses(joltage, buttons, mem)
-		fmt.Println(total)
 		buttons = buttons[:0]
 	}
 	return total

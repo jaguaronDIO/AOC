@@ -34,8 +34,8 @@ func TestInputPart1(t *testing.T){
 }
 
 // func TestInputPart2(t *testing.T){
-// 	var expected = 0 
-//     var res = part2(inputDay)
+// 	var expected = 0 // 79467 too high
+//     var res = part2(inputDay) 
 //     if res != expected{
 //         t.Errorf("Input part 2 : expected %d returned %d", expected, res)
 //     }
