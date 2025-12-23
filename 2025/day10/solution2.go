@@ -44,25 +44,45 @@ func indicator_light_to_int(indicator_light string) int {
 }
 
 func fewest_presses(target int, buttons []int) []map[int]int {
-    B := len(buttons)
-    var res []map[int]int
+    var queue = []state{{0, 0}}
+    var results []map[int]int
+    var mem = map[state]bool{}
+	var m map[int]int
+	var len_buttons = len(buttons)
+	var new_state state
 
-    for mask := 0; mask < (1 << B); mask++ {
-        lights := 0
-        m := map[int]int{}
+    for len(queue) > 0 {
+        s := queue[0]
+        queue = queue[1:]
 
-        for i := 0; i < B; i++ {
-            if (mask>>i)&1 == 1 {
-                lights ^= buttons[i]
-                m[buttons[i]] = 1
+        if s.lights == target {
+            m = map[int]int{}
+            for i := range len_buttons {
+                if (s.presses>>i)&1 > 0 {
+                    m[buttons[i]] = 1
+                }
             }
+            results = append(results, m)
         }
 
-        if lights == target {
-            res = append(res, m)
+        if mem[s] {
+            continue
         }
+        mem[s] = true
+
+        for i, b := range buttons {
+			if (s.presses>>i)&1 == 0 {
+				new_state = state{
+					s.lights ^ b,
+					s.presses,
+				}
+				new_state.presses += 1<<i
+				queue = append(queue, new_state)
+			}
+		}
     }
-    return res
+
+    return results
 }
 
 
