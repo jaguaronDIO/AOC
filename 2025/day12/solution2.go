@@ -22,7 +22,7 @@ func part1(inputDay string) int{
 
 	var total = 0
 
-	for _, line := range lines[:31]{
+	for _, line := range lines[30:]{
 		line_split = strings.Split(line, ":")
 		fmt.Sscanf(line_split[0], "%dx%d", &width, &length)
 		surface = width*length

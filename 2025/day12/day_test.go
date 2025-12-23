@@ -10,7 +10,7 @@ import (
 var example string
 
 func TestExamplePart1(t *testing.T){
-	var expected = 0 
+	var expected = 1 
     var res = part1(example)
     if res != expected{
         t.Errorf("Exemple part 1 : expected %d returned %d", expected, res)
@@ -25,13 +25,13 @@ func TestExamplePart2(t *testing.T){
     }
 }
 
-// func TestInputPart1(t *testing.T){
-// 	var expected = 0 
-//     var res = part1(inputDay)
-//     if res != expected{
-//         t.Errorf("Input part 1 : expected %d returned %d", expected, res)
-//     }
-// }
+func TestInputPart1(t *testing.T){
+	var expected = 463 
+    var res = part1(inputDay)
+    if res != expected{
+        t.Errorf("Input part 1 : expected %d returned %d", expected, res)
+    }
+}
 
 // func TestInputPart2(t *testing.T){
 // 	var expected = 0 
