@@ -6,6 +6,11 @@ import (
 	"strings"
 )
 
+type state struct{
+	current_device int 
+	dac_visited, fft_visited bool
+}
+
 //go:embed input.txt
 var inputDay string
 
@@ -22,7 +27,11 @@ func count_paths(device_graph [][]int, current_device int) int{
 	return tot
 }
 
-func count_paths_visit(device_graph [][]int, current_device int, dac, fft int, dac_visited, fft_visited bool) int{
+func count_paths_visit(device_graph [][]int, current_device int, dac, fft int, dac_visited, fft_visited bool, mem map[state]int) int{
+	var current_state = state{current_device: current_device, dac_visited: dac_visited, fft_visited: fft_visited}
+	if v,ok := mem[current_state]; ok{
+		return v
+	}
 	if current_device == -1{
 		if dac_visited && fft_visited{
 			return 1
@@ -38,10 +47,11 @@ func count_paths_visit(device_graph [][]int, current_device int, dac, fft int, d
 		if device == fft{
 			fft_visited = true
 		}
-		tot += count_paths_visit(device_graph, device, dac, fft, dac_visited, fft_visited)
+		tot += count_paths_visit(device_graph, device, dac, fft, dac_visited, fft_visited, mem)
 	}
 
-	return tot
+	mem[current_state] = tot
+	return mem[current_state]
 }
 
 
@@ -95,8 +105,8 @@ func part2(inputDay string) int{
 		}
 	}
 
-
-	return count_paths_visit(device_graph, device_to_indice["svr"], device_to_indice["dac"], device_to_indice["fft"], false, false)
+	var mem = map[state]int{}
+	return count_paths_visit(device_graph, device_to_indice["svr"], device_to_indice["dac"], device_to_indice["fft"], false, false, mem)
 }
 
 func main(){
