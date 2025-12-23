@@ -4,14 +4,13 @@ import (
 	_ "embed"
 	"fmt"
 	"math"
-	"slices"
 	"strconv"
 	"strings"
 )
 
 type state struct {
         lights int
-        presses []int
+        presses int
     }
 
 //go:embed input.txt
@@ -43,10 +42,12 @@ func indicator_light_to_int(indicator_light string) int {
 }
 
 func fewest_presses(target int, buttons []int) []map[int]int {
-    var queue = []state{{0, make([]int, len(buttons))}}
+    var queue = []state{{0, 0}}
     var results []map[int]int
-    var mem = map[int]bool{}
+    var mem = map[state]bool{}
 	var m map[int]int
+	var len_buttons = len(buttons)
+	var new_state state
 
     for len(queue) > 0 {
         s := queue[0]
@@ -54,28 +55,30 @@ func fewest_presses(target int, buttons []int) []map[int]int {
 
         if s.lights == target {
             m = map[int]int{}
-            for i, v := range s.presses {
-                if v > 0 {
-                    m[buttons[i]] = v
+            for i := range len_buttons {
+                if (s.presses>>i)&1 > 0 {
+                    m[buttons[i]] = 1
                 }
             }
             results = append(results, m)
 			continue
         }
 
-        if mem[s.lights] {
+        if mem[s] {
             continue
         }
-        mem[s.lights] = true
+        mem[s] = true
 
         for i, b := range buttons {
-            var new_state = state{
-                s.lights ^ b,
-                slices.Clone(s.presses),
-            }
-            new_state.presses[i]++
-            queue = append(queue, new_state)
-        }
+			if (s.presses>>i)&1 == 0 {
+				new_state = state{
+					s.lights ^ b,
+					s.presses,
+				}
+				new_state.presses += 1<<i
+				queue = append(queue, new_state)
+			}
+		}
     }
 
     return results
