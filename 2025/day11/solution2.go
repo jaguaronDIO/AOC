@@ -28,6 +28,12 @@ func count_paths(device_graph [][]int, current_device int) int{
 }
 
 func count_paths_visit(device_graph [][]int, current_device int, dac, fft int, dac_visited, fft_visited bool, mem map[state]int) int{
+	if current_device == dac{
+		dac_visited = true
+	}
+	if current_device == fft{
+		fft_visited = true
+	}
 	var current_state = state{current_device: current_device, dac_visited: dac_visited, fft_visited: fft_visited}
 	if v,ok := mem[current_state]; ok{
 		return v
@@ -41,12 +47,6 @@ func count_paths_visit(device_graph [][]int, current_device int, dac, fft int, d
 
 	var tot = 0
 	for _, device := range device_graph[current_device]{
-		if device == dac{
-			dac_visited = true
-		}
-		if device == fft{
-			fft_visited = true
-		}
 		tot += count_paths_visit(device_graph, device, dac, fft, dac_visited, fft_visited, mem)
 	}
 
