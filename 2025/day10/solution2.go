@@ -13,6 +13,8 @@ type state struct {
         presses int
     }
 
+
+var BIG = 100000
 //go:embed input.txt
 var inputDay string
 
@@ -42,47 +44,27 @@ func indicator_light_to_int(indicator_light string) int {
 }
 
 func fewest_presses(target int, buttons []int) []map[int]int {
-    var queue = []state{{0, 0}}
-    var results []map[int]int
-    var mem = map[state]bool{}
-	var m map[int]int
-	var len_buttons = len(buttons)
-	var new_state state
+    B := len(buttons)
+    var res []map[int]int
 
-    for len(queue) > 0 {
-        s := queue[0]
-        queue = queue[1:]
+    for mask := 0; mask < (1 << B); mask++ {
+        lights := 0
+        m := map[int]int{}
 
-        if s.lights == target {
-            m = map[int]int{}
-            for i := range len_buttons {
-                if (s.presses>>i)&1 > 0 {
-                    m[buttons[i]] = 1
-                }
+        for i := 0; i < B; i++ {
+            if (mask>>i)&1 == 1 {
+                lights ^= buttons[i]
+                m[buttons[i]] = 1
             }
-            results = append(results, m)
-			continue
         }
 
-        if mem[s] {
-            continue
+        if lights == target {
+            res = append(res, m)
         }
-        mem[s] = true
-
-        for i, b := range buttons {
-			if (s.presses>>i)&1 == 0 {
-				new_state = state{
-					s.lights ^ b,
-					s.presses,
-				}
-				new_state.presses += 1<<i
-				queue = append(queue, new_state)
-			}
-		}
     }
-
-    return results
+    return res
 }
+
 
 
 
@@ -152,9 +134,18 @@ func joltage_to_key(joltage []int) string{
 	return string_jolt
 }
 
-func all_less_than_zeroes(joltage []int) bool{
+func one_less_than_zeroes(joltage []int) bool{
 	for _, e := range joltage{
-		if e > 0{
+		if e < 0{
+			return true
+		}
+	}
+	return false
+}
+
+func all_zeroes(joltage []int) bool{
+	for _, e := range joltage{
+		if e != 0{
 			return false
 		}
 	}
@@ -169,8 +160,12 @@ func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) in
 	if v, ok := mem[joltage_key]; ok {
 		return v
 	}
-	if all_less_than_zeroes(joltage_copy){
+	if all_zeroes(joltage_copy){
 		mem[joltage_key] = 0
+		return mem[joltage_key]
+	}
+	if one_less_than_zeroes(joltage_copy){
+		mem[joltage_key] = BIG
 		return mem[joltage_key]
 	}
 
@@ -183,7 +178,7 @@ func fewest_joltage_presses(joltage []int, buttons []int, mem map[string]int) in
 
 	var fp = fewest_presses(fp_input, buttons)
 
-	var best_sol = 10000
+	var best_sol = BIG
 	var tot_fp int 
 
 	var tmp int 
