@@ -9,6 +9,19 @@ import (
 //go:embed input.txt
 var inputDay string
 
+func count_paths(device_graph [][]int, current_device int) int{
+	if current_device == -1{
+		return 1
+	}
+
+	var tot = 0
+	for _, device := range device_graph[current_device]{
+		tot += count_paths(device_graph, device)
+	}
+
+	return tot
+}
+
 
 func part1(inputDay string) int{
 	var input = strings.TrimSuffix(inputDay, "\n")
@@ -34,7 +47,7 @@ func part1(inputDay string) int{
 	}
 
 
-	return 0
+	return count_paths(device_graph, device_to_indice["you"])
 }
 
 func part2(inputDay string) int{
