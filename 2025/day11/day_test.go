@@ -9,6 +9,9 @@ import (
 //go:embed example.txt
 var example string
 
+//go:embed example2.txt
+var example2 string
+
 func TestExamplePart1(t *testing.T){
 	var expected = 5 
     var res = part1(example)
@@ -18,8 +21,8 @@ func TestExamplePart1(t *testing.T){
 }
 
 func TestExamplePart2(t *testing.T){
-	var expected = 0 
-    var res = part2(example)
+	var expected = 2 
+    var res = part2(example2)
     if res != expected{
         t.Errorf("Exemple part 2 : expected %d returned %d", expected, res)
     }
