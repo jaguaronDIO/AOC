@@ -3,217 +3,70 @@ package main
 import (
 	_ "embed"
 	"fmt"
-	"maps"
 	"math"
 	"sort"
 	"strings"
 )
 
-type set map[int]bool
-
-type Coord struct{
-	x int
-	y int
-	z int
+type junction_box struct{
+	x,y,z int
 }
 
-type Link struct{
-	i int 
-	j int
+type pair struct{
+	i, j int
 }
-
 //go:embed input.txt
 var inputDay string
 
-func is_in_circuits(circuits map[int]set, i int) (bool, int){
-	var is_in = false
-	var set_number int
-	for k,v := range circuits{
-		if v[i]{
-			is_in = true
-			set_number = k
-			break
-		}
-	}
-	return is_in, set_number
-}
-
-func union_set(set1, set2 set){
-	// set1 into set2
-	maps.Copy(set2, set1)
-}
-
-func part1(inputDay string, nb_connections int) int{
-	var input = strings.TrimSuffix(inputDay, "\n")
-	var lines = strings.Split(input, "\n")
-	var coord_tab []Coord
-	var current_coord Coord
-
-	for _, e := range lines{
-		fmt.Sscanf(e, "%d,%d,%d", &current_coord.x, &current_coord.y, &current_coord.z)
-		coord_tab = append(coord_tab, current_coord)
+func part1(input string, nb_times int) int {
+	var without_suffix = strings.TrimSuffix(input, "\n")
+	var lines = strings.Split(without_suffix, "\n")
+	var junction_boxes []junction_box
+	var current_jb junction_box
+	for _, line := range lines{
+		fmt.Sscanf(line, "%d,%d,%d", &current_jb.x, &current_jb.y, &current_jb.z)
+		junction_boxes = append(junction_boxes, current_jb)
 	}
 
-	distance_map := make(map[Link]float64) 
-	var current_link Link 
-
-	for i, jb1:=range coord_tab{
-		for j, jb2 := range coord_tab{
-			current_link.i = j 
-			current_link.j = i
-			if i != j && distance_map[current_link] == 0{
-				current_link.i = i 
-				current_link.j = j 
-				distance_map[current_link] = math.Sqrt(math.Pow(float64(jb1.x - jb2.x), 2) + math.Pow(float64(jb1.y - jb2.y), 2) + math.Pow(float64(jb1.z - jb2.z), 2))
-			}
-		}
-	}
-
-	var link_sorted []Link
-
-	for link := range distance_map{
-		link_sorted = append(link_sorted, link)
-	}
-
-	sort.SliceStable(link_sorted, func(i, j int) bool {
-		return distance_map[link_sorted[i]] < distance_map[link_sorted[j]]
-	})
-
-	var circuits = make(map[int]set)
-
-	var i_in,j_in bool
-	var set_posi, set_posj int
-
-	var current_set = 1
-
-
-	for _, e := range link_sorted[:nb_connections]{
-		i_in, set_posi = is_in_circuits(circuits, e.i)
-		j_in, set_posj = is_in_circuits(circuits, e.j)
-
-		if i_in && j_in && set_posi != set_posj{
-			union_set(circuits[set_posi], circuits[set_posj])
-			delete(circuits, set_posi)
-		}else if i_in && !j_in{
-			circuits[set_posi][e.j] = true
-		} else if !i_in && j_in{
-			circuits[set_posj][e.i] = true
-		} else if !i_in && !j_in{
-			circuits[current_set] = make(set)
-			circuits[current_set][e.i] = true
-			circuits[current_set][e.j] = true
-			current_set++
-		}
-	}
-
-	var sets_sorted []int
-
-	for k :=range circuits{
-		sets_sorted = append(sets_sorted, k)
-	}
-
-	sort.SliceStable(sets_sorted, func(i, j int) bool {
-		return len(circuits[sets_sorted[i]]) > len(circuits[sets_sorted[j]])
-	})
+	var nb_jb = len(junction_boxes)
+	var distances = make([][]float64, nb_jb)
+	var current_dist float64
 	
-	var total = 1
-
-	for i := range 3{
-		total *= len(circuits[sets_sorted[i]])
-	}
-	return total
-}
-
-func part2(inputDay string) int{
-	var input = strings.TrimSuffix(inputDay, "\n")
-	var lines = strings.Split(input, "\n")
-	var coord_tab []Coord
-	var current_coord Coord
-
-	for _, e := range lines{
-		fmt.Sscanf(e, "%d,%d,%d", &current_coord.x, &current_coord.y, &current_coord.z)
-		coord_tab = append(coord_tab, current_coord)
-	}
-
-	distance_map := make(map[Link]float64) 
-	var current_link Link 
-
-	for i, jb1:=range coord_tab{
-		for j, jb2 := range coord_tab{
-			current_link.i = j 
-			current_link.j = i
-			if i != j && distance_map[current_link] == 0{
-				current_link.i = i 
-				current_link.j = j 
-				distance_map[current_link] = math.Sqrt(math.Pow(float64(jb1.x - jb2.x), 2) + math.Pow(float64(jb1.y - jb2.y), 2) + math.Pow(float64(jb1.z - jb2.z), 2))
-			}
+	for i, jb1 := range junction_boxes{
+		for _, jb2 := range junction_boxes{
+			current_dist = math.Sqrt(math.Pow(float64(jb2.x-jb1.x), 2)+math.Pow(float64(jb2.y-jb1.y), 2)+math.Pow(float64(jb2.z-jb1.z), 2))
+			distances[i] = append(distances[i], current_dist)
 		}
 	}
 
-	var link_sorted []Link
+	var pair_list []pair
 
-	for link := range distance_map{
-		link_sorted = append(link_sorted, link)
+	for i := range nb_jb{
+		for j := i+1; j<nb_jb; j++{
+			pair_list = append(pair_list, pair{i, j})
+		}
 	}
 
-	sort.SliceStable(link_sorted, func(i, j int) bool {
-		return distance_map[link_sorted[i]] < distance_map[link_sorted[j]]
+	sort.SliceStable(pair_list, func(i, j int) bool {
+		return distances[pair_list[i].i][pair_list[i].j] <= distances[pair_list[j].i][pair_list[j].j]
 	})
 
-	var circuits = make(map[int]set)
+	var circuits = map[int]map[int]bool{}
+	var current_int = 1
+	var jb1, jb2 int
 
-	var i_in,j_in bool
-	var set_posi, set_posj int
+	for i := range nb_times{
+		jb1 = pair_list[i].i
+		jb2 = pair_list[i].j
+		
 
-	var current_set = 1
-
-	var indice = 0
-
-	var len_lines = len(lines)
-
-	var len_links = len(link_sorted)
-
-	var e Link
-
-	var continuer = true
-
-	for continuer{
-		if len(circuits) == 1{
-			for _, v :=range circuits{
-				if len(v) == len_lines {
-					continuer = false
-					break	
-				}
-			}
-			if !continuer {
-				break
-			}
-		}
-		if indice == len_links{
-			indice = 0
-		}
-		e = link_sorted[indice]
-
-		i_in, set_posi = is_in_circuits(circuits, e.i)
-		j_in, set_posj = is_in_circuits(circuits, e.j)
-
-		if i_in && j_in && set_posi != set_posj{
-			union_set(circuits[set_posj], circuits[set_posi])
-			delete(circuits, set_posj)
-		}else if i_in && !j_in{
-			circuits[set_posi][e.j] = true
-		} else if !i_in && j_in{
-			circuits[set_posj][e.i] = true
-		} else if !i_in && !j_in{
-			circuits[current_set] = make(set)
-			circuits[current_set][e.i] = true
-			circuits[current_set][e.j] = true
-			current_set++
-		}
-		indice++
 	}
 
-	return coord_tab[e.i].x * coord_tab[e.j].x
+	return 0
+}
+
+func part2(input string) int {
+	return 0
 }
 
 func main(){
