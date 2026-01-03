@@ -137,8 +137,9 @@ func part2(input string) int {
 	var jb1_pos, jb2_pos int 
 	var i = 0
 	var len_pl = len(pair_list)
+	var run = true
 
-	for !(len(circuits)==1 && len(circuits[current_int-1])==nb_jb){
+	for run{
 		jb1 = pair_list[i].i
 		jb2 = pair_list[i].j
 		jb1_pos, jb1_in = in_circuits(circuits, jb1)
@@ -156,6 +157,13 @@ func part2(input string) int {
 			circuits[current_int][jb1] = true
 			circuits[current_int][jb2] = true
 			current_int++
+		}
+		if len(circuits)==1{
+			for _, v := range circuits{
+				if len(v) == nb_jb{
+					run = false
+				}
+			}
 		}
 		i = (i+1)%len_pl
 	}
