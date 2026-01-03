@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	_ "embed"
 	"fmt"
 	"math"
@@ -14,6 +15,16 @@ type junction_box struct{
 
 type pair struct{
 	i, j int
+}
+
+func in_circuits(circuits  map[int]map[int]bool, jb int) (int, bool){
+	for k, v := range circuits{
+		if v[jb]{
+			return k, true
+		}
+	}
+
+	return 0, false
 }
 //go:embed input.txt
 var inputDay string
@@ -54,13 +65,30 @@ func part1(input string, nb_times int) int {
 	var circuits = map[int]map[int]bool{}
 	var current_int = 1
 	var jb1, jb2 int
+	var jb1_in, jb2_in bool
+	var jb1_pos, jb2_pos int 
 
 	for i := range nb_times{
 		jb1 = pair_list[i].i
 		jb2 = pair_list[i].j
-		
+		jb1_pos, jb1_in = in_circuits(circuits, jb1)
+		jb2_pos, jb2_in = in_circuits(circuits, jb2)
 
+		if jb1_in && jb2_in && jb1_pos != jb2_pos{
+			maps.Copy(circuits[jb2_pos], circuits[jb1_pos])
+			delete(circuits, jb1_pos)
+		} else if jb1_in && !jb2_in {
+			circuits[jb1_pos][jb2] = true	
+		} else if !jb1_in && jb2_in {
+			circuits[jb2_pos][jb1] = true	
+		} else if !jb1_in && !jb2_in{
+			circuits[current_int] = map[int]bool{}
+			circuits[current_int][jb1] = true
+			circuits[current_int][jb2] = true
+		}
 	}
+
+	
 
 	return 0
 }
