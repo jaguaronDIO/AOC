@@ -38,7 +38,6 @@ func part1(input string, nb_times int) int {
 		fmt.Sscanf(line, "%d,%d,%d", &current_jb.x, &current_jb.y, &current_jb.z)
 		junction_boxes = append(junction_boxes, current_jb)
 	}
-
 	var nb_jb = len(junction_boxes)
 	var distances = make([][]float64, nb_jb)
 	var current_dist float64
@@ -61,7 +60,6 @@ func part1(input string, nb_times int) int {
 	sort.SliceStable(pair_list, func(i, j int) bool {
 		return distances[pair_list[i].i][pair_list[i].j] <= distances[pair_list[j].i][pair_list[j].j]
 	})
-
 	var circuits = map[int]map[int]bool{}
 	var current_int = 1
 	var jb1, jb2 int
@@ -85,9 +83,9 @@ func part1(input string, nb_times int) int {
 			circuits[current_int] = map[int]bool{}
 			circuits[current_int][jb1] = true
 			circuits[current_int][jb2] = true
+			current_int++
 		}
 	}
-
 	var len_list []int 
 
 	for _, circuit := range circuits{
