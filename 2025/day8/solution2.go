@@ -1,9 +1,9 @@
 package main
 
 import (
-	"maps"
 	_ "embed"
 	"fmt"
+	"maps"
 	"math"
 	"sort"
 	"strings"
@@ -88,9 +88,17 @@ func part1(input string, nb_times int) int {
 		}
 	}
 
-	
+	var len_list []int 
 
-	return 0
+	for _, circuit := range circuits{
+		len_list = append(len_list, len(circuit))
+	}
+
+	sort.SliceStable(len_list, func(i, j int) bool {
+		return len_list[i] >= len_list[j]
+	})
+
+	return len_list[0]*len_list[1]*len_list[2]
 }
 
 func part2(input string) int {
