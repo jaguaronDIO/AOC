@@ -2,7 +2,7 @@
 
 A personal workspace for solving [Advent of Code](https://adventofcode.com/) puzzles in Go. Solutions are grouped by year and day, and each day is validated with Go tests against the puzzle example (and, when available, the expected answer for my own input).
 
-The layout follows the AoC validation template used for the TPs: one program per day solves both parts and prints the two answers on separate lines, while the test file checks `part1` and `part2` independently.
+One program per day solves both parts and prints the two answers on separate lines, while the test file checks `part1` and `part2` independently.
 
 ## Repository structure
 
@@ -26,7 +26,7 @@ Each day folder contains:
 
 - `solution2.go` — the implementation. It defines `part1(input string)` and `part2(input string)`, embeds `input.txt` with `//go:embed`, and prints **part 2 first, then part 1** from `main()`. 
 - `day_test.go` — tests that embed `example.txt` and compare the results of both parts with the expected values. Tests for the real input can be uncommented/added once the answer is known.
-- `input.txt` / `example.txt` — local puzzle data. They are ignored by Git (`.gitignore`) and must never be committed or shared.
+- `input.txt` / `example.txt` — local puzzle data. They are ignored by Git (`.gitignore`) and are not useful to be committed or shared.
 
 `go.mod` files are ignored as well: they are not needed for the submission, but if you want to run the tests locally, create one (for example `go mod init aoc`) in the relevant folder.
 
@@ -54,6 +54,4 @@ Then:
 4. Run `go test` (with a local `go.mod` if needed).
 5. Commit only the `.go` files.
 
-## Note on inputs
 
-Advent of Code inputs are personal. I did not commit, upload, or share `input.txt` / `example.txt`; the `.gitignore` rules take care of keeping them local.
