@@ -1,159 +1,59 @@
-# 🎄 Advent of Code - Validation Automatique
+# Advent of Code Solutions
 
-Ce dépôt permet de valider automatiquement vos solutions pour les défis **Advent of Code** demandés dans les TPs.
+A personal workspace for solving [Advent of Code](https://adventofcode.com/) puzzles in Go. Solutions are grouped by year and day, and each day is validated with Go tests against the puzzle example (and, when available, the expected answer for my own input).
 
-[lien vers ce sujet](https://gibson.telecomnancy.univ-lorraine.fr/projets/2526/aoc/aoc/template/sujet) (si remis à jour) 
+The layout follows the AoC validation template used for the TPs: one program per day solves both parts and prints the two answers on separate lines, while the test file checks `part1` and `part2` independently.
 
-## Fonctionnement
+## Repository structure
 
-Chaque fois que vous poussez votre code sur GitLab, un pipeline CI/CD se déclenche automatiquement pour :
-- Tester vos solutions Python et/ou Go
-- Vérifier que vos résultats correspondent aux sorties attendues
-- Générer des statistiques de complétion détaillée pour les enseignants
-
-## Important
-
-N'uploadez et ne partagez jamais vos inputs AOC ! (vous pouvez faire un .gitignore pour vous en assurer !)
-Les .gitkeep sont uniquement là pour vous fournir l'arborescence initiale, vous pouvez les supprimer une fois vos solutions ajoutées.
-
-## Structure du dépôt
-
-Organisez votre code selon la structure suivante :
-
-```
-<année>/
-  day<jour>/
-    solution1.py      # Solution partie 1 en Python
-    solution2.py      # Solution partie 2 en Python
-    solution1.go      # Solution partie 1 en Go
-    solution2.go      # Solution partie 2 en Go
+```text
+.
+├── Template_day/          # starter files for a new day
+│   ├── solution2.go       # empty part1/part2 + main
+│   └── day_test.go        # empty example/input tests
+├── 2023/
+│   ├── day2/
+│   └── day16/
+├── 2024/
+│   └── day1/
+├── 2025/
+│   └── day1/ ... day12/
+├── .gitignore
+└── README.md
 ```
 
-**Exemple :**
-```
-2024/
-  day1/
-    solution1.py
-    solution2.py
-    solution1.go
-    solution2.go
-  day5/
-    solution1.py
-    solution2.py
-```
+Each day folder contains:
 
-Pour vous aider à développer un code utilisable pour les 2 parties, si le fichier `solution1.py` ou `solution1.go` n'est pas présent mais que `solution2.py` ou `solution2.go` existe, le pipeline utilisera automatiquement le fichier `solution2` pour tester les deux parties :
-- La **première ligne** de la sortie sera utilisée comme résultat pour la partie **2**
-- La **deuxième ligne** de la sortie sera utilisée comme résultat pour la partie **1**
+- `solution2.go` — the implementation. It defines `part1(input string)` and `part2(input string)`, embeds `input.txt` with `//go:embed`, and prints **part 2 first, then part 1** from `main()`. 
+- `day_test.go` — tests that embed `example.txt` and compare the results of both parts with the expected values. Tests for the real input can be uncommented/added once the answer is known.
+- `input.txt` / `example.txt` — local puzzle data. They are ignored by Git (`.gitignore`) and must never be committed or shared.
 
+`go.mod` files are ignored as well: they are not needed for the submission, but if you want to run the tests locally, create one (for example `go mod init aoc`) in the relevant folder.
 
-## Utilisation
+## Goal
 
-### 1. Cloner le dépôt
-```bash
-git clone <url-de-votre-depot>
-cd <nom-du-depot>
-```
+The goal was for me to keep a clean, reproducible archive of AoC solutions:
 
-### 2. Créer vos solutions
+1. Implement each day in a self-contained Go program with the same convention everywhere.
+2. Validate the logic with the puzzle example before using the personal input.
+3. Keep puzzle inputs out of Git so that only source code and tests are versioned.
+4. Make it easy to add new days by copying `Template_day/` and filling in the blanks.
 
-#### Python
-Les scripts Python doivent :
-- Accepter le chemin du fichier d'entrée comme argument : `solution1.py input.txt`
-- Afficher **uniquement** le résultat final sur la sortie standard (stdout)
-
-**Exemple Python :**
-```python
-import sys
-
-def solve(input_file):
-    with open(input_file, 'r') as f:
-        # Votre code ici
-        result = ...
-    return result
-
-if __name__ == "__main__":
-    result = solve(sys.argv[1])
-    print(result)
-```
-
-#### Go
-Les programmes Go doivent :
-- Utiliser `//go:embed` pour inclure le fichier `input.txt`
-- Afficher **uniquement** le résultat final sur la sortie standard (stdout)
-
-**Exemple Go :**
-```go
-package main
-
-import (
-    _ "embed"
-    "fmt"
-    "strings"
-)
-
-//go:embed input.txt
-var input string
-
-func main() {
-    lines := strings.Split(strings.TrimSpace(input), "\n")
-    
-    // Votre code ici
-    result := solve(lines)
-    fmt.Println(result)
-}
-
-func solve(lines []string) int {
-    // Votre logique de résolution
-    return 0
-}
-```
-
-### 3. Pousser votre code
+## Adding a new day
 
 ```bash
-git add .
-git commit -m "Add solution for day X"
-git push
+cp -r Template_day <year>/day<N>
+cd <year>/day<N>
 ```
 
-### 4. Vérifier les résultats
+Then:
 
-- Rendez-vous dans **CI/CD > Pipelines** sur GitLab
-- Consultez les résultats des tests pour chaque jour
-- Les tests échoués afficheront la différence entre votre résultat et le résultat attendu
+1. Implement `part1` and `part2` in `solution2.go`.
+2. Put the expected example answers in `day_test.go`.
+3. Add `example.txt` and `input.txt` locally (both ignored by Git).
+4. Run `go test` (with a local `go.mod` if needed).
+5. Commit only the `.go` files.
 
-## Jours requis pour les TPs
+## Note on inputs
 
-Le pipeline testera automatiquement les jours demandés dans les TPs. Vous pouvez également ajouter d'autres jours si vous le souhaitez ! 
-Les validations de jours supplémentaires(y compris des années précédentes) seront ajoutés au fur et à mesure.
-
-## Points importants
-
-1. **Format de sortie** : Vos scripts doivent afficher **uniquement** le résultat final, sans texte supplémentaire
-2. **Fichier d'entrée** : Le fichier `input.txt` est fourni automatiquement par le pipeline
-   - **Python** : Passé en argument de ligne de commande
-   - **Go** : Doit être embarqué avec `//go:embed input.txt`
-3. **Nom des fichiers** : Respectez exactement la nomenclature `solution1.py`, `solution2.py`, `solution1.go`, `solution2.go`
-4. **Structure des dossiers** : Utilisez le format `<année>/day<jour>/`
-5. **Go embed** : N'oubliez pas l'import `_ "embed"` et la directive `//go:embed input.txt`
-
-## Dépannage
-
-### Mon test échoue alors que ma solution semble correcte
-- Vérifiez que votre script n'affiche **que** le résultat (pas de messages de debug)
-- Assurez-vous qu'il n'y a pas d'espace ou de retour à la ligne supplémentaire
-
-### Le pipeline ne se déclenche pas
-- Vérifiez que vous avez bien poussé vos modifications sur GitLab
-- Assurez-vous que votre dépôt n'est pas un dépôt de type `_pipeline`
-- Vérifiez que vous respectez la bonne arborecense de fichiers
-
-### Mon fichier n'est pas testé
-- Vérifiez la structure des dossiers et le nom des fichiers
-- Le fichier doit exister dans le chemin exact : `<année>/day<jour>/solution<partie>.<extension>`
-
-Veillez à ce que votre script affiche bien les deux résultats sur deux lignes distinctes dans ce cas !
-
-
-Bon courage pour vos défis Advent of Code !
+Advent of Code inputs are personal. I did not commit, upload, or share `input.txt` / `example.txt`; the `.gitignore` rules take care of keeping them local.
